@@ -1,0 +1,185 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+
+import 'errors.dart';
+import 'token_store.dart';
+
+/// Decoded success envelope `{data, meta}`.
+class Envelope {
+  Envelope(this.data, this.meta);
+  final dynamic data;
+  final Map<String, dynamic> meta;
+}
+
+/// Adds the bearer token and, on 401, performs ONE shared refresh then retries.
+/// Concurrent 401s await the same in-flight refresh future.
+class AuthInterceptor extends Interceptor {
+  AuthInterceptor({
+    required this.tokens,
+    required this.refreshDio,
+    required this.retryDio,
+    this.onSessionExpired,
+  });
+
+  final TokenStore tokens;
+  final Dio refreshDio; // separate instance: no interceptor loops
+  final Dio retryDio;
+  final void Function()? onSessionExpired;
+
+  Future<bool>? _refreshing;
+  int refreshCalls = 0; // for tests/diagnostics
+
+  @override
+  Future<void> onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
+    if (options.extra['skipAuth'] != true) {
+      final t = await tokens.readAccess();
+      if (t != null) options.headers['Authorization'] = 'Bearer $t';
+    }
+    handler.next(options);
+  }
+
+  @override
+  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+    final req = err.requestOptions;
+    final is401 = err.response?.statusCode == 401;
+    if (!is401 || req.extra['skipAuth'] == true || req.extra['retried'] == true) {
+      return handler.next(err);
+    }
+    final ok = await _refreshOnce();
+    if (!ok) return handler.next(err);
+    try {
+      final t = await tokens.readAccess();
+      final opts = req.copyWith(
+        headers: {...req.headers, if (t != null) 'Authorization': 'Bearer $t'},
+        extra: {...req.extra, 'retried': true},
+      );
+      final res = await retryDio.fetch<dynamic>(opts);
+      handler.resolve(res);
+    } on DioException catch (e) {
+      handler.next(e);
+    }
+  }
+
+  Future<bool> _refreshOnce() {
+    return _refreshing ??= _doRefresh().whenComplete(() => _refreshing = null);
+  }
+
+  Future<bool> _doRefresh() async {
+    refreshCalls++;
+    final rt = await tokens.readRefresh();
+    if (rt == null) {
+      onSessionExpired?.call();
+      return false;
+    }
+    try {
+      final res = await refreshDio.post<dynamic>(
+        '/auth/refresh',
+        data: {'refreshToken': rt},
+        options: Options(extra: {'skipAuth': true}),
+      );
+      final d = (res.data as Map)['data'] as Map;
+      await tokens.save(access: d['accessToken'] as String, refresh: d['refreshToken'] as String);
+      return true;
+    } catch (_) {
+      await tokens.clear();
+      onSessionExpired?.call();
+      return false;
+    }
+  }
+}
+
+class ApiClient {
+  ApiClient({
+    required String baseUrl,
+    required this.tokens,
+    this.onSessionExpired,
+    HttpClientAdapter? adapter,
+  }) {
+    BaseOptions opts() => BaseOptions(
+          baseUrl: baseUrl,
+          connectTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 30),
+          headers: {'Accept': 'application/json'},
+        );
+    dio = Dio(opts());
+    final refreshDio = Dio(opts());
+    final retryDio = Dio(opts());
+    if (adapter != null) {
+      dio.httpClientAdapter = adapter;
+      refreshDio.httpClientAdapter = adapter;
+      retryDio.httpClientAdapter = adapter;
+    }
+    interceptor = AuthInterceptor(
+      tokens: tokens,
+      refreshDio: refreshDio,
+      retryDio: retryDio,
+      onSessionExpired: () => onSessionExpired?.call(),
+    );
+    dio.interceptors.add(interceptor);
+  }
+
+  final TokenStore tokens;
+  final void Function()? onSessionExpired;
+  late final Dio dio;
+  late final AuthInterceptor interceptor;
+
+  Future<Envelope> get(String path, {Map<String, dynamic>? query}) =>
+      _send('GET', path, query: query);
+  Future<Envelope> post(String path,
+          {Object? body, Map<String, String>? headers, bool skipAuth = false}) =>
+      _send('POST', path, body: body, headers: headers, skipAuth: skipAuth);
+  Future<Envelope> put(String path, {Object? body}) => _send('PUT', path, body: body);
+  Future<Envelope> patch(String path, {Object? body}) => _send('PATCH', path, body: body);
+  Future<Envelope> delete(String path) => _send('DELETE', path);
+
+  Future<List<int>> getBytes(String path) async {
+    try {
+      final r = await dio.get<List<int>>(path, options: Options(responseType: ResponseType.bytes));
+      return r.data ?? const [];
+    } on DioException catch (e) {
+      throw toApiException(e);
+    }
+  }
+
+  Future<Envelope> _send(String method, String path,
+      {Map<String, dynamic>? query,
+      Object? body,
+      Map<String, String>? headers,
+      bool skipAuth = false}) async {
+    try {
+      final r = await dio.request<dynamic>(
+        path,
+        data: body,
+        queryParameters: query,
+        options: Options(method: method, headers: headers, extra: {'skipAuth': skipAuth}),
+      );
+      final d = r.data;
+      if (d is Map) {
+        return Envelope(d['data'], (d['meta'] as Map?)?.cast<String, dynamic>() ?? {});
+      }
+      return Envelope(null, {});
+    } on DioException catch (e) {
+      throw toApiException(e);
+    }
+  }
+}
+
+ApiException toApiException(DioException e) {
+  final res = e.response;
+  if (res == null) {
+    return ApiException(status: 0, code: 'NETWORK', message: e.message ?? 'Network error');
+  }
+  final body = res.data;
+  if (body is Map && body['error'] is Map) {
+    final er = body['error'] as Map;
+    return ApiException(
+      status: res.statusCode ?? 0,
+      code: '${er['code'] ?? 'UNKNOWN'}',
+      message: '${er['message'] ?? 'Request failed'}',
+      details: er['details'],
+    );
+  }
+  return ApiException(
+      status: res.statusCode ?? 0, code: 'UNKNOWN', message: 'Request failed (${res.statusCode})');
+}

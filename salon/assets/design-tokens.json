@@ -1,0 +1,599 @@
+{
+  "$schema": "trim-design-tokens/1",
+  "name": "Trim",
+  "version": "1.0.0",
+  "themes": {
+    "light": {
+      "amber": "#FFB808",
+      "amber-deep": "#8A5F00",
+      "amber-soft": "#FFF1C7",
+      "on-amber": "#1A1608",
+      "on-solid": "#FFFFFF",
+      "ink": "#1A1608",
+      "ink-muted": "#5E5640",
+      "surface": "#FFFFFF",
+      "surface-warm": "#FFF8E6",
+      "surface-raised": "#FFFFFF",
+      "line": "#E7DEC4",
+      "line-strong": "#8C8266",
+      "success": "#1F7A3E",
+      "success-soft": "#E6F4EA",
+      "danger": "#B3261E",
+      "danger-soft": "#FCE8E6",
+      "info": "#1D5FA8",
+      "info-soft": "#E4EEF9",
+      "focus": "#8A5F00"
+    },
+    "dark": {
+      "amber": "#FFB808",
+      "amber-deep": "#FFC93D",
+      "amber-soft": "#3A2C05",
+      "on-amber": "#1A1608",
+      "on-solid": "#14110A",
+      "ink": "#F7F1E1",
+      "ink-muted": "#BDB398",
+      "surface": "#14110A",
+      "surface-warm": "#1A160C",
+      "surface-raised": "#1F1A0F",
+      "line": "#3A3322",
+      "line-strong": "#8F8566",
+      "success": "#5CC783",
+      "success-soft": "#12301E",
+      "danger": "#FF8A80",
+      "danger-soft": "#3A1512",
+      "info": "#7DB5F0",
+      "info-soft": "#102A47",
+      "focus": "#FFB808"
+    }
+  },
+  "type": {
+    "fontHeading": {
+      "family": "Plus Jakarta Sans",
+      "fallback": "system-ui, sans-serif",
+      "weights": [
+        500,
+        600,
+        700,
+        800
+      ]
+    },
+    "fontBody": {
+      "family": "Inter",
+      "fallback": "system-ui, sans-serif",
+      "weights": [
+        400,
+        500,
+        600
+      ]
+    },
+    "scale": {
+      "display": {
+        "size": 40,
+        "line": 48,
+        "weight": 800,
+        "font": "heading"
+      },
+      "h1": {
+        "size": 32,
+        "line": 40,
+        "weight": 800,
+        "font": "heading"
+      },
+      "h2": {
+        "size": 24,
+        "line": 32,
+        "weight": 700,
+        "font": "heading"
+      },
+      "h3": {
+        "size": 20,
+        "line": 28,
+        "weight": 700,
+        "font": "heading"
+      },
+      "title": {
+        "size": 16,
+        "line": 24,
+        "weight": 600,
+        "font": "heading"
+      },
+      "body": {
+        "size": 16,
+        "line": 24,
+        "weight": 400,
+        "font": "body"
+      },
+      "bodySmall": {
+        "size": 14,
+        "line": 20,
+        "weight": 400,
+        "font": "body"
+      },
+      "caption": {
+        "size": 12,
+        "line": 16,
+        "weight": 500,
+        "font": "body"
+      },
+      "button": {
+        "size": 15,
+        "line": 20,
+        "weight": 700,
+        "font": "heading"
+      }
+    }
+  },
+  "spacing": {
+    "unit": 8,
+    "scale": {
+      "0": 0,
+      "1": 4,
+      "2": 8,
+      "3": 12,
+      "4": 16,
+      "5": 24,
+      "6": 32,
+      "7": 48,
+      "8": 64
+    }
+  },
+  "radius": {
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "pill": 999
+  },
+  "motion": {
+    "durationMs": {
+      "fast": 120,
+      "base": 200,
+      "slow": 320
+    },
+    "easing": "cubic-bezier(0.2, 0.7, 0.2, 1)",
+    "note": "Short and quiet. Respect reduced-motion: drop to 0ms."
+  },
+  "elevation": {
+    "sm": "0 1px 2px rgba(26,22,8,.08)",
+    "md": "0 4px 12px rgba(26,22,8,.10)",
+    "lg": "0 12px 32px rgba(26,22,8,.14)"
+  },
+  "rules": {
+    "textOnAmber": "on-amber (ink), never white",
+    "amberAsText": "use amber-deep on light surfaces, never amber",
+    "amberGraphicOnWhite": "amber is 1.73:1 on white: decorative fills only, pair with ink text or a line-strong/ink outline"
+  },
+  "contrast": [
+    {
+      "theme": "light",
+      "fg": "ink",
+      "bg": "surface",
+      "ratio": 18.07,
+      "min": 4.5,
+      "pass": true,
+      "use": "Body text"
+    },
+    {
+      "theme": "light",
+      "fg": "ink",
+      "bg": "surface-warm",
+      "ratio": 17.06,
+      "min": 4.5,
+      "pass": true,
+      "use": "Body text on warm"
+    },
+    {
+      "theme": "light",
+      "fg": "ink-muted",
+      "bg": "surface",
+      "ratio": 7.29,
+      "min": 4.5,
+      "pass": true,
+      "use": "Secondary text"
+    },
+    {
+      "theme": "light",
+      "fg": "ink-muted",
+      "bg": "surface-warm",
+      "ratio": 6.88,
+      "min": 4.5,
+      "pass": true,
+      "use": "Secondary text on warm"
+    },
+    {
+      "theme": "light",
+      "fg": "amber-deep",
+      "bg": "surface",
+      "ratio": 5.65,
+      "min": 4.5,
+      "pass": true,
+      "use": "Link / amber text"
+    },
+    {
+      "theme": "light",
+      "fg": "amber-deep",
+      "bg": "surface-warm",
+      "ratio": 5.33,
+      "min": 4.5,
+      "pass": true,
+      "use": "Link on warm"
+    },
+    {
+      "theme": "light",
+      "fg": "amber-deep",
+      "bg": "amber-soft",
+      "ratio": 5.02,
+      "min": 4.5,
+      "pass": true,
+      "use": "Amber text on soft"
+    },
+    {
+      "theme": "light",
+      "fg": "on-amber",
+      "bg": "amber",
+      "ratio": 10.42,
+      "min": 4.5,
+      "pass": true,
+      "use": "Button label on amber"
+    },
+    {
+      "theme": "light",
+      "fg": "ink",
+      "bg": "amber-soft",
+      "ratio": 16.05,
+      "min": 4.5,
+      "pass": true,
+      "use": "Text on amber-soft chip"
+    },
+    {
+      "theme": "light",
+      "fg": "success",
+      "bg": "surface",
+      "ratio": 5.37,
+      "min": 4.5,
+      "pass": true,
+      "use": "Success text"
+    },
+    {
+      "theme": "light",
+      "fg": "success",
+      "bg": "success-soft",
+      "ratio": 4.73,
+      "min": 4.5,
+      "pass": true,
+      "use": "Success badge"
+    },
+    {
+      "theme": "light",
+      "fg": "danger",
+      "bg": "surface",
+      "ratio": 6.54,
+      "min": 4.5,
+      "pass": true,
+      "use": "Error text"
+    },
+    {
+      "theme": "light",
+      "fg": "danger",
+      "bg": "danger-soft",
+      "ratio": 5.55,
+      "min": 4.5,
+      "pass": true,
+      "use": "Danger badge/banner"
+    },
+    {
+      "theme": "light",
+      "fg": "info",
+      "bg": "surface",
+      "ratio": 6.45,
+      "min": 4.5,
+      "pass": true,
+      "use": "Info text"
+    },
+    {
+      "theme": "light",
+      "fg": "info",
+      "bg": "info-soft",
+      "ratio": 5.5,
+      "min": 4.5,
+      "pass": true,
+      "use": "Info badge/banner"
+    },
+    {
+      "theme": "light",
+      "fg": "on-solid",
+      "bg": "success",
+      "ratio": 5.37,
+      "min": 4.5,
+      "pass": true,
+      "use": "Label on solid success button"
+    },
+    {
+      "theme": "light",
+      "fg": "on-solid",
+      "bg": "danger",
+      "ratio": 6.54,
+      "min": 4.5,
+      "pass": true,
+      "use": "Label on solid danger button"
+    },
+    {
+      "theme": "light",
+      "fg": "line-strong",
+      "bg": "surface",
+      "ratio": 3.82,
+      "min": 3,
+      "pass": true,
+      "use": "Input border (UI)"
+    },
+    {
+      "theme": "light",
+      "fg": "focus",
+      "bg": "surface",
+      "ratio": 5.65,
+      "min": 3,
+      "pass": true,
+      "use": "Focus ring (UI)"
+    },
+    {
+      "theme": "light",
+      "fg": "ink",
+      "bg": "surface-raised",
+      "ratio": 18.07,
+      "min": 4.5,
+      "pass": true,
+      "use": "Text on raised card"
+    },
+    {
+      "theme": "light",
+      "fg": "ink-muted",
+      "bg": "surface-raised",
+      "ratio": 7.29,
+      "min": 4.5,
+      "pass": true,
+      "use": "Secondary on raised card"
+    },
+    {
+      "theme": "light",
+      "fg": "amber-deep",
+      "bg": "surface-raised",
+      "ratio": 5.65,
+      "min": 4.5,
+      "pass": true,
+      "use": "Link on raised card"
+    },
+    {
+      "theme": "light",
+      "fg": "line-strong",
+      "bg": "surface-raised",
+      "ratio": 3.82,
+      "min": 3,
+      "pass": true,
+      "use": "Input border on raised (UI)"
+    },
+    {
+      "theme": "light",
+      "fg": "focus",
+      "bg": "surface-raised",
+      "ratio": 5.65,
+      "min": 3,
+      "pass": true,
+      "use": "Focus ring on raised (UI)"
+    },
+    {
+      "theme": "dark",
+      "fg": "ink",
+      "bg": "surface",
+      "ratio": 16.71,
+      "min": 4.5,
+      "pass": true,
+      "use": "Body text"
+    },
+    {
+      "theme": "dark",
+      "fg": "ink",
+      "bg": "surface-warm",
+      "ratio": 16,
+      "min": 4.5,
+      "pass": true,
+      "use": "Body text on warm"
+    },
+    {
+      "theme": "dark",
+      "fg": "ink-muted",
+      "bg": "surface",
+      "ratio": 9.03,
+      "min": 4.5,
+      "pass": true,
+      "use": "Secondary text"
+    },
+    {
+      "theme": "dark",
+      "fg": "ink-muted",
+      "bg": "surface-warm",
+      "ratio": 8.65,
+      "min": 4.5,
+      "pass": true,
+      "use": "Secondary text on warm"
+    },
+    {
+      "theme": "dark",
+      "fg": "amber-deep",
+      "bg": "surface",
+      "ratio": 12.27,
+      "min": 4.5,
+      "pass": true,
+      "use": "Link / amber text"
+    },
+    {
+      "theme": "dark",
+      "fg": "amber-deep",
+      "bg": "surface-warm",
+      "ratio": 11.75,
+      "min": 4.5,
+      "pass": true,
+      "use": "Link on warm"
+    },
+    {
+      "theme": "dark",
+      "fg": "amber-deep",
+      "bg": "amber-soft",
+      "ratio": 8.87,
+      "min": 4.5,
+      "pass": true,
+      "use": "Amber text on soft"
+    },
+    {
+      "theme": "dark",
+      "fg": "on-amber",
+      "bg": "amber",
+      "ratio": 10.42,
+      "min": 4.5,
+      "pass": true,
+      "use": "Button label on amber"
+    },
+    {
+      "theme": "dark",
+      "fg": "ink",
+      "bg": "amber-soft",
+      "ratio": 12.08,
+      "min": 4.5,
+      "pass": true,
+      "use": "Text on amber-soft chip"
+    },
+    {
+      "theme": "dark",
+      "fg": "success",
+      "bg": "surface",
+      "ratio": 8.93,
+      "min": 4.5,
+      "pass": true,
+      "use": "Success text"
+    },
+    {
+      "theme": "dark",
+      "fg": "success",
+      "bg": "success-soft",
+      "ratio": 6.78,
+      "min": 4.5,
+      "pass": true,
+      "use": "Success badge"
+    },
+    {
+      "theme": "dark",
+      "fg": "danger",
+      "bg": "surface",
+      "ratio": 8.26,
+      "min": 4.5,
+      "pass": true,
+      "use": "Error text"
+    },
+    {
+      "theme": "dark",
+      "fg": "danger",
+      "bg": "danger-soft",
+      "ratio": 7.1,
+      "min": 4.5,
+      "pass": true,
+      "use": "Danger badge/banner"
+    },
+    {
+      "theme": "dark",
+      "fg": "info",
+      "bg": "surface",
+      "ratio": 8.74,
+      "min": 4.5,
+      "pass": true,
+      "use": "Info text"
+    },
+    {
+      "theme": "dark",
+      "fg": "info",
+      "bg": "info-soft",
+      "ratio": 6.74,
+      "min": 4.5,
+      "pass": true,
+      "use": "Info badge/banner"
+    },
+    {
+      "theme": "dark",
+      "fg": "on-solid",
+      "bg": "success",
+      "ratio": 8.93,
+      "min": 4.5,
+      "pass": true,
+      "use": "Label on solid success button"
+    },
+    {
+      "theme": "dark",
+      "fg": "on-solid",
+      "bg": "danger",
+      "ratio": 8.26,
+      "min": 4.5,
+      "pass": true,
+      "use": "Label on solid danger button"
+    },
+    {
+      "theme": "dark",
+      "fg": "line-strong",
+      "bg": "surface",
+      "ratio": 5.13,
+      "min": 3,
+      "pass": true,
+      "use": "Input border (UI)"
+    },
+    {
+      "theme": "dark",
+      "fg": "focus",
+      "bg": "surface",
+      "ratio": 10.87,
+      "min": 3,
+      "pass": true,
+      "use": "Focus ring (UI)"
+    },
+    {
+      "theme": "dark",
+      "fg": "ink",
+      "bg": "surface-raised",
+      "ratio": 15.35,
+      "min": 4.5,
+      "pass": true,
+      "use": "Text on raised card"
+    },
+    {
+      "theme": "dark",
+      "fg": "ink-muted",
+      "bg": "surface-raised",
+      "ratio": 8.3,
+      "min": 4.5,
+      "pass": true,
+      "use": "Secondary on raised card"
+    },
+    {
+      "theme": "dark",
+      "fg": "amber-deep",
+      "bg": "surface-raised",
+      "ratio": 11.27,
+      "min": 4.5,
+      "pass": true,
+      "use": "Link on raised card"
+    },
+    {
+      "theme": "dark",
+      "fg": "line-strong",
+      "bg": "surface-raised",
+      "ratio": 4.71,
+      "min": 3,
+      "pass": true,
+      "use": "Input border on raised (UI)"
+    },
+    {
+      "theme": "dark",
+      "fg": "focus",
+      "bg": "surface-raised",
+      "ratio": 9.99,
+      "min": 3,
+      "pass": true,
+      "use": "Focus ring on raised (UI)"
+    }
+  ]
+}
