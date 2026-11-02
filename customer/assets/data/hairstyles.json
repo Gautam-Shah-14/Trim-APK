@@ -1,0 +1,1248 @@
+[
+ {
+  "id": "hs-001",
+  "name": "Classic Taper",
+  "audience": "men",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Square",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "short",
+  "description": "Short sides blending into a slightly longer top. Clean, office-ready and easy to maintain.",
+  "tags": [
+   "classic",
+   "office"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-002",
+  "name": "High Fade with Quiff",
+  "audience": "men",
+  "faceShapes": [
+   "Round",
+   "Square",
+   "Oval"
+  ],
+  "length": "short",
+  "description": "Skin-fade sides with volume swept up at the front. Adds height to rounder faces.",
+  "tags": [
+   "fade",
+   "volume"
+  ],
+  "maintenance": "high",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-003",
+  "name": "Textured Crop",
+  "audience": "men",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Square",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "short",
+  "description": "Short, choppy top with a light fringe. Texture hides a strong jaw or high forehead.",
+  "tags": [
+   "crop",
+   "texture"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-004",
+  "name": "Side Part",
+  "audience": "men",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Oblong",
+   "Heart"
+  ],
+  "length": "short",
+  "description": "A neat parting with tidy sides. Timeless and formal.",
+  "tags": [
+   "classic",
+   "formal"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-005",
+  "name": "Pompadour",
+  "audience": "men",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Heart"
+  ],
+  "length": "medium",
+  "description": "Voluminous swept-back top with short sides. Adds length and drama.",
+  "tags": [
+   "volume",
+   "retro"
+  ],
+  "maintenance": "high",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-006",
+  "name": "Slick Back",
+  "audience": "men",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "medium",
+  "description": "Hair combed back with product for a polished finish.",
+  "tags": [
+   "formal",
+   "slick"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-007",
+  "name": "Undercut with Long Top",
+  "audience": "men",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Square",
+   "Heart"
+  ],
+  "length": "medium",
+  "description": "Shaved sides with a longer disconnected top that can be styled up or back.",
+  "tags": [
+   "undercut",
+   "trend"
+  ],
+  "maintenance": "high",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-008",
+  "name": "Messy Fringe",
+  "audience": "men",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Oblong",
+   "Round"
+  ],
+  "length": "medium",
+  "description": "Soft, tousled fringe that shortens a long face and softens angles.",
+  "tags": [
+   "fringe",
+   "casual"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-009",
+  "name": "Buzz Cut",
+  "audience": "men",
+  "faceShapes": [
+   "Oval",
+   "Square"
+  ],
+  "length": "short",
+  "description": "Even clipper cut all over. Best for well-shaped heads and strong jaws.",
+  "tags": [
+   "clipper",
+   "minimal"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-010",
+  "name": "Crew Cut",
+  "audience": "men",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Square",
+   "Oblong"
+  ],
+  "length": "short",
+  "description": "Short tapered sides with a slightly longer top. Sporty and neat.",
+  "tags": [
+   "sporty",
+   "classic"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-011",
+  "name": "French Crop",
+  "audience": "men",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "short",
+  "description": "Short textured top with a blunt fringe. Balances a long forehead.",
+  "tags": [
+   "fringe",
+   "crop"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-012",
+  "name": "Ivy League",
+  "audience": "men",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Heart",
+   "Round"
+  ],
+  "length": "short",
+  "description": "Short sides with a longer parted top. Smart and versatile.",
+  "tags": [
+   "classic",
+   "preppy"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-013",
+  "name": "Curly Top Fade",
+  "audience": "men",
+  "faceShapes": [
+   "Round",
+   "Oval",
+   "Square",
+   "Heart"
+  ],
+  "length": "medium",
+  "description": "Natural curls on top with faded sides. Adds shape and height.",
+  "tags": [
+   "curls",
+   "fade"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-014",
+  "name": "Man Bun",
+  "audience": "men",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Oblong"
+  ],
+  "length": "long",
+  "description": "Long hair gathered at the crown. Pairs well with a defined beard.",
+  "tags": [
+   "long",
+   "tied"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Beard styling"
+  ]
+ },
+ {
+  "id": "hs-015",
+  "name": "Shoulder-length Waves",
+  "audience": "men",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "long",
+  "description": "Loose natural waves that frame the face.",
+  "tags": [
+   "long",
+   "waves"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-016",
+  "name": "Short Layers with Stubble",
+  "audience": "men",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Round",
+   "Oblong"
+  ],
+  "length": "short",
+  "description": "Light layers with groomed stubble to add definition.",
+  "tags": [
+   "stubble",
+   "layers"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Beard trim"
+  ]
+ },
+ {
+  "id": "hs-017",
+  "name": "Full Beard with Fade",
+  "audience": "men",
+  "faceShapes": [
+   "Round",
+   "Oval",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "short",
+  "description": "Faded sides flowing into a full, shaped beard. Adds structure to chin and jaw.",
+  "tags": [
+   "beard",
+   "fade"
+  ],
+  "maintenance": "high",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Beard styling"
+  ]
+ },
+ {
+  "id": "hs-018",
+  "name": "Goatee Style",
+  "audience": "men",
+  "faceShapes": [
+   "Round",
+   "Oval",
+   "Heart",
+   "Square"
+  ],
+  "length": "short",
+  "description": "A shaped goatee lengthens round faces and adds chin weight to heart shapes.",
+  "tags": [
+   "beard",
+   "goatee"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Beard styling",
+   "Beard trim"
+  ]
+ },
+ {
+  "id": "hs-019",
+  "name": "Anchor Beard",
+  "audience": "men",
+  "faceShapes": [
+   "Round",
+   "Heart",
+   "Oval"
+  ],
+  "length": "short",
+  "description": "Connected chin beard and moustache that adds definition.",
+  "tags": [
+   "beard",
+   "defined"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Beard styling"
+  ]
+ },
+ {
+  "id": "hs-020",
+  "name": "Spiky Crop",
+  "audience": "men",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Oblong",
+   "Round"
+  ],
+  "length": "short",
+  "description": "Short spikes with a textured finish for a youthful look.",
+  "tags": [
+   "spiky",
+   "youth"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-021",
+  "name": "Long Layers",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Square",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "long",
+  "description": "Face-framing layers that add movement and soften angles. Works on most shapes.",
+  "tags": [
+   "layers",
+   "long"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Hair wash & blow-dry"
+  ]
+ },
+ {
+  "id": "hs-022",
+  "name": "Blunt Bob",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "medium",
+  "description": "A sleek chin or jaw length bob. Adds width to long faces.",
+  "tags": [
+   "bob",
+   "sleek"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Hair wash & blow-dry"
+  ]
+ },
+ {
+  "id": "hs-023",
+  "name": "Lob (Long Bob)",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Square",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "medium",
+  "description": "Collarbone-length cut that is flattering on almost every shape.",
+  "tags": [
+   "bob",
+   "easy"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-024",
+  "name": "Pixie Cut",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Heart"
+  ],
+  "length": "short",
+  "description": "Short, textured and bold. Highlights cheekbones and eyes.",
+  "tags": [
+   "short",
+   "bold"
+  ],
+  "maintenance": "high",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-025",
+  "name": "Curtain Bangs",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Square",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "long",
+  "description": "Centre-parted fringe that sweeps to the sides, softening the forehead and jaw.",
+  "tags": [
+   "bangs",
+   "soft"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-026",
+  "name": "Side-swept Bangs",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Heart",
+   "Square"
+  ],
+  "length": "medium",
+  "description": "Diagonal fringe that adds asymmetry and softens a strong jaw.",
+  "tags": [
+   "bangs",
+   "asymmetric"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-027",
+  "name": "Beach Waves",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Heart",
+   "Oblong",
+   "Round"
+  ],
+  "length": "long",
+  "description": "Loose, tousled waves for a relaxed look. Adds width for narrow jaws.",
+  "tags": [
+   "waves",
+   "casual"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Hair wash & blow-dry",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-028",
+  "name": "Soft Curls",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "long",
+  "description": "Defined ringlets with volume at the ends to balance a narrow chin.",
+  "tags": [
+   "curls",
+   "volume"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Hair wash & blow-dry"
+  ]
+ },
+ {
+  "id": "hs-029",
+  "name": "Shag Cut",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Square",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "medium",
+  "description": "Choppy layers and a wispy fringe. Plenty of texture and personality.",
+  "tags": [
+   "shag",
+   "texture"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-030",
+  "name": "Asymmetrical Bob",
+  "audience": "women",
+  "faceShapes": [
+   "Round",
+   "Oval",
+   "Square",
+   "Heart"
+  ],
+  "length": "medium",
+  "description": "A bob longer on one side to create angles and elongate.",
+  "tags": [
+   "bob",
+   "angular"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-031",
+  "name": "Sleek Straight",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Heart",
+   "Square",
+   "Oblong"
+  ],
+  "length": "long",
+  "description": "Long, glossy straight hair. Ideal for oval faces, finished with smoothing treatment.",
+  "tags": [
+   "straight",
+   "glossy"
+  ],
+  "maintenance": "high",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Hair wash & blow-dry",
+   "Keratin / smoothening"
+  ]
+ },
+ {
+  "id": "hs-032",
+  "name": "High Ponytail",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Heart",
+   "Round"
+  ],
+  "length": "long",
+  "description": "A lifted ponytail that elongates round faces and shows off a defined jaw.",
+  "tags": [
+   "updo",
+   "easy"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-033",
+  "name": "Messy Bun",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Heart",
+   "Round"
+  ],
+  "length": "long",
+  "description": "A relaxed top bun adds height to the face.",
+  "tags": [
+   "updo",
+   "casual"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-034",
+  "name": "Braided Crown",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Round"
+  ],
+  "length": "long",
+  "description": "A woven braid around the head. Great for events.",
+  "tags": [
+   "braids",
+   "festive"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-035",
+  "name": "Layered Pixie Bob",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Heart"
+  ],
+  "length": "short",
+  "description": "A cropped bob with feathered layers for texture and lift.",
+  "tags": [
+   "short",
+   "layers"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-036",
+  "name": "Balayage Long Layers",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Heart",
+   "Round",
+   "Oblong"
+  ],
+  "length": "long",
+  "description": "Hand-painted highlights over long layers for dimension.",
+  "tags": [
+   "colour",
+   "balayage"
+  ],
+  "maintenance": "high",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Hair colour",
+   "Highlights",
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-037",
+  "name": "Ombre Waves",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Round",
+   "Heart"
+  ],
+  "length": "long",
+  "description": "Dark roots fading into lighter ends with soft waves.",
+  "tags": [
+   "colour",
+   "ombre"
+  ],
+  "maintenance": "high",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Hair colour",
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-038",
+  "name": "Face-framing Highlights",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Square",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "medium",
+  "description": "Light strands around the face to brighten and contour.",
+  "tags": [
+   "colour",
+   "highlights"
+  ],
+  "maintenance": "high",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Highlights",
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-039",
+  "name": "Wavy Shoulder Cut",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Heart"
+  ],
+  "length": "medium",
+  "description": "A shoulder-grazing cut with waves, balancing a broad forehead.",
+  "tags": [
+   "waves",
+   "medium"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Hair wash & blow-dry"
+  ]
+ },
+ {
+  "id": "hs-040",
+  "name": "Textured Lob with Fringe",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Oblong"
+  ],
+  "length": "medium",
+  "description": "A slightly choppy lob with a full fringe, shortening long faces.",
+  "tags": [
+   "bob",
+   "fringe"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-041",
+  "name": "Voluminous Blowout",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Heart",
+   "Square",
+   "Oblong"
+  ],
+  "length": "long",
+  "description": "Bouncy salon blow-dry with body at the roots and ends.",
+  "tags": [
+   "blowout",
+   "party"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Hair wash & blow-dry",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-042",
+  "name": "Butterfly Cut",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Heart",
+   "Square",
+   "Oblong"
+  ],
+  "length": "long",
+  "description": "Short upper layers with long lower layers for airy volume.",
+  "tags": [
+   "layers",
+   "volume"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Hair wash & blow-dry"
+  ]
+ },
+ {
+  "id": "hs-043",
+  "name": "Sleek Low Bun",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Square"
+  ],
+  "length": "long",
+  "description": "Smooth low bun with a centre or side parting. Elegant and polished.",
+  "tags": [
+   "updo",
+   "formal"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-044",
+  "name": "Keratin Smooth Long",
+  "audience": "women",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Square",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "long",
+  "description": "Frizz-free straightened length after smoothening.",
+  "tags": [
+   "smooth",
+   "treatment"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Keratin / smoothening",
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-045",
+  "name": "Natural Curl Crop",
+  "audience": "unisex",
+  "faceShapes": [
+   "Round",
+   "Oval",
+   "Square",
+   "Heart"
+  ],
+  "length": "short",
+  "description": "Cropped curls that keep shape and volume with minimal effort.",
+  "tags": [
+   "curls",
+   "short"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-046",
+  "name": "Wolf Cut",
+  "audience": "unisex",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Square",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "medium",
+  "description": "Shaggy layers with a mullet-inspired shape. Modern and edgy.",
+  "tags": [
+   "layers",
+   "trend"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Styling"
+  ]
+ },
+ {
+  "id": "hs-047",
+  "name": "Soft Undercut",
+  "audience": "unisex",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Heart",
+   "Round"
+  ],
+  "length": "short",
+  "description": "Short back and sides with a longer, soft top. Easy to style.",
+  "tags": [
+   "undercut",
+   "soft"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-048",
+  "name": "Mid-length Layers",
+  "audience": "unisex",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Square",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "medium",
+  "description": "Simple layers around shoulder length. Easy to carry every day.",
+  "tags": [
+   "layers",
+   "easy"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-049",
+  "name": "Straight Jaw Bob",
+  "audience": "unisex",
+  "faceShapes": [
+   "Oval",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "medium",
+  "description": "Straight jaw-length cut with a smooth finish.",
+  "tags": [
+   "bob",
+   "minimal"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-050",
+  "name": "Textured Fringe Crop",
+  "audience": "unisex",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Square",
+   "Oblong"
+  ],
+  "length": "short",
+  "description": "A short crop with a textured fringe. Minimal upkeep.",
+  "tags": [
+   "crop",
+   "fringe"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-051",
+  "name": "Long Straight, Middle Part",
+  "audience": "unisex",
+  "faceShapes": [
+   "Oval",
+   "Square",
+   "Heart"
+  ],
+  "length": "long",
+  "description": "Long straight hair parted in the middle for a clean, symmetrical frame.",
+  "tags": [
+   "long",
+   "straight"
+  ],
+  "maintenance": "medium",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Hair wash & blow-dry"
+  ]
+ },
+ {
+  "id": "hs-052",
+  "name": "Short Curls with Taper",
+  "audience": "unisex",
+  "faceShapes": [
+   "Round",
+   "Oval",
+   "Heart",
+   "Square"
+  ],
+  "length": "short",
+  "description": "Curly top with tapered sides and neckline.",
+  "tags": [
+   "curls",
+   "taper"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut"
+  ]
+ },
+ {
+  "id": "hs-053",
+  "name": "Colour Pop Highlights",
+  "audience": "unisex",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Square",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "medium",
+  "description": "Fashion colour streaks over your cut for a standout look.",
+  "tags": [
+   "colour",
+   "fun"
+  ],
+  "maintenance": "high",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Highlights",
+   "Hair colour"
+  ]
+ },
+ {
+  "id": "hs-054",
+  "name": "Hair Spa Refresh",
+  "audience": "unisex",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Square",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "medium",
+  "description": "Hair spa and scalp care to keep any style healthy and shiny.",
+  "tags": [
+   "care",
+   "spa"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Hair spa"
+  ]
+ },
+ {
+  "id": "hs-055",
+  "name": "Classic Scissor Cut",
+  "audience": "unisex",
+  "faceShapes": [
+   "Oval",
+   "Round",
+   "Square",
+   "Heart",
+   "Oblong"
+  ],
+  "length": "medium",
+  "description": "A tailored scissor cut matched to your face and hair type.",
+  "tags": [
+   "classic",
+   "custom"
+  ],
+  "maintenance": "low",
+  "imageMediaId": null,
+  "serviceNames": [
+   "Haircut",
+   "Hair wash & blow-dry"
+  ]
+ }
+]
