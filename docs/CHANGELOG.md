@@ -4,7 +4,18 @@ All notable changes, Keep a Changelog format.
 
 ## Customer app
 
-_(Maintained by the customer app work.)_
+### Unreleased
+- Nothing yet.
+
+### 0.1.0 - 2026-11-01
+#### Added
+- New Flutter project `customer/` (`com.tokenburners.trim`, "Trim", min SDK 24): GetX, dio client with single-flight refresh-on-401, secure token storage.
+- Onboarding, sign-up/login, Explore with location and manual-city fallback, salon detail, booking flow with 5-minute hold countdown and 409 `SLOT_TAKEN` / `HOLD_EXPIRED` handling, QR ticket with brightness boost, My bookings with cancel and review, Profile (avatar, password, theme, delete account), Legal links, About.
+- Style Studio: on-device face mesh (ML Kit), quality gate, pure-Dart `FaceShapeClassifier`, manual override, hairstyle suggestions from `/hairstyles` with cache and bundled 55-style fallback, share-card "Save look to gallery" (`gal`), "Book this style" deep link into discovery.
+- Swappable repositories with `USE_MOCK` fixtures; `API_BASE_URL` / `WEBSITE_URL` defines; `.env.example` and `dart_defines.example.json`.
+- Brand-kit tokens/theme (light + dark), Plus Jakarta Sans + Inter via google_fonts, adaptive launcher icons.
+- Tests: classifier + quality gate over synthetic fixtures, API client refresh logic, repositories over a fake HTTP adapter, auth / booking flow (hold expiry, SLOT_TAKEN) / bookings / Style Studio controllers.
+
 
 ## Salon app
 

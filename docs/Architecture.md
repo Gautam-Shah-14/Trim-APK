@@ -2,7 +2,31 @@
 
 ## Customer app
 
-_(Maintained by the customer app work.)_
+Details for the customer app. Source of truth for behaviour is the platform spec (sections 6 and 8).
+
+### Layers
+```
+pages (features/*)  ->  controllers (GetX, UI state only)  ->  repository interfaces (data/repositories.dart)
+                                                                  RemoteXxxRepository (dio ApiClient) | MockXxxRepository (MockBackend)
+services/ (location, photos, gallery, ML Kit, url)      studio/face_shape.dart (pure Dart)
+```
+- **Swap.** `Deps.init()` registers either remote or mock repositories (`USE_MOCK`). Controllers and widgets only see interfaces. Tests construct controllers with the mock repositories or fakes.
+- **Auth/HTTP.** `ApiClient` unwraps `{data}`, maps `{error:{code,message,details}}` to `ApiException`, sends `Idempotency-Key` where given, and on 401 runs ONE shared refresh (`/auth/refresh`, rotating token), retries the request once, and on a rejected refresh clears tokens and routes to login. Tokens in `flutter_secure_storage`.
+- **Booking flow.** `BookingFlowController`: services -> staff (only staff offering all selected services, or "any") -> slots -> `POST /bookings/hold` (new idempotency key per slot attempt) -> countdown (`holdExpiresAt - clock`, 1 s timer; `tick()` is public and the clock injectable for tests) -> `confirm`. `SLOT_TAKEN`: message, selection cleared, slots reloaded. `HOLD_EXPIRED` or local expiry: phase `expired`, "Choose another time". Leaving while held releases the hold (best-effort cancel).
+- **Style Studio.** Photo (re-encoded upright, no EXIF) -> `MlKitFaceAnalysisService` (ML Kit **Face Mesh**, 468 points; plus mean luminance from a 64 px decode) -> `QualityGate` (one face, yaw by nose offset, roll by eye line, size, framing, lighting) -> `FaceShapeClassifier`. Ratios: length/cheek width, forehead/cheek, jaw/cheek, mean jaw-corner angle. Each shape has a prototype in that 4-D space; scores are Gaussians of the weighted distance, normalised to sum 1; confidence = top score. Prototypes are heuristic and were calibrated against synthetic fixtures (`test/face_shape_test.dart`), NOT against a labelled real-face dataset; the UI always offers a manual override and a "suggestion, not a guarantee" notice. Choice of Face Mesh over Face Detection landmarks: the mesh gives forehead, cheek and jaw-corner points that the ratios need; plain face-detection landmarks (eyes, nose, mouth, cheeks) do not.
+- **Hairstyles.** `GET /hairstyles?faceShape=&audience=` -> cached response (shared_preferences) -> bundled JSON (55 styles). Men/women filters also include unisex styles (two requests merged).
+- **Save look.** `LookCard` in a `RepaintBoundary` -> PNG at 3x (1080x1350) -> `gal` (asks for access) into the "Trim" album. **Book this style**: `HomeController.filterByStyle` sets `q` to the first mapped service name and filters returned salons by `serviceNames` when the API supplies them.
+- **Media.** `MediaImage` loads `GET /media/:id` through `MediaRepository` with a small in-memory cache; lists only carry ids.
+- **Theme.** `app/tokens.dart` is copied from `brand-kit/tokens.dart` (palette, spacing, radius, motion, type); `app/theme.dart` builds light/dark ThemeData from it with Plus Jakarta Sans + Inter via `google_fonts` (divergence: the kit's own TrimTheme expects bundled font families; FilledButton with 52 px height and 12 px radius for large tap targets).
+
+### Decisions (spec gaps, smallest sensible call)
+- Register returns no tokens in the contract, so the app logs in right after `/auth/register`. Sign-up takes one "phone or email" field (`@` decides). Bare 10-digit numbers are normalised to `+91`.
+- Response shapes not fixed by the spec are parsed leniently: salon list items `{id,name,city,addressLine,distanceKm,rating,reviewCount,logoMediaId,photoMediaIds,minPricePaise,serviceNames}`; booking `{...,items[],qrToken,holdExpiresAt,version}`; hairstyles may carry `serviceNames` or `services[].name`; cursor from `meta.nextCursor`; change password body `{currentPassword,newPassword}`; PATCH `/me` accepts `fullName`, `avatarMediaId`.
+- Manual city (when location is denied) maps to fixed city-centre coordinates sent as `lat/lng`, because the contract has no `city` filter.
+- Times are shown in the device time zone (salon timezone is not in the contract payloads); fine for India-only v1.
+- Held bookings are released with `POST /bookings/:id/cancel` when the user backs out; if the server rejects it, the hold expires after 5 min.
+- Launcher icon from `brand-kit/app-icon` (adaptive foreground/background/monochrome via flutter_launcher_icons).
+
 
 ## Salon app
 
