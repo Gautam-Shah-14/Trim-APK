@@ -5,7 +5,7 @@ All notable changes, Keep a Changelog format.
 ## Customer app
 
 ### Unreleased
-- Nothing yet.
+- Replaced the generated Flutter starter README with customer-app setup, configuration, feature and verification guidance.
 
 ### 0.1.0 - 2026-11-01
 #### Added
@@ -20,7 +20,7 @@ All notable changes, Keep a Changelog format.
 ## Salon app
 
 ### Unreleased
-- Nothing yet.
+- Replaced the generated Flutter starter README with salon-app setup, configuration, feature and verification guidance.
 
 ### 0.1.0 - 2026-11-01
 #### Added
