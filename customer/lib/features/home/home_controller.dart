@@ -27,6 +27,7 @@ class HomeController extends GetxController {
   /// Style Studio "Book this style": restrict to salons offering these service names.
   final serviceNames = <String>[].obs;
   final styleTitle = RxnString();
+  final templateIds = <String>[].obs;
 
   final locationStatus = LocationStatus.error.obs;
   final locationAsked = false.obs;
@@ -80,15 +81,18 @@ class HomeController extends GetxController {
   }
 
   /// Entry point for Style Studio deep-link.
-  Future<void> filterByStyle(String styleName, List<String> services) {
+  Future<void> filterByStyle(String styleName, List<String> services,
+      {List<String> templates = const []}) {
     styleTitle.value = styleName;
     serviceNames.assignAll(services);
+    templateIds.assignAll(templates);
     return load();
   }
 
   void clearStyleFilter() {
     styleTitle.value = null;
     serviceNames.clear();
+    templateIds.clear();
     load();
   }
 
@@ -103,16 +107,37 @@ class HomeController extends GetxController {
     error.value = null;
     _cursor = null;
     try {
-      final p = await repo.salons(
-        lat: _lat,
-        lng: _lng,
-        radiusKm: _lat == null ? null : 25,
-        q: _effectiveQuery,
-        category: category.value,
-        sort: _lat == null && sort.value == 'distance' ? 'rating' : sort.value,
-      );
+      final effSort = _lat == null && sort.value == 'distance' ? 'rating' : sort.value;
+      Paged<SalonSummary> p;
+      if (templateIds.isNotEmpty && query.value.trim().isEmpty) {
+        // "Book this style": salons offering any mapped service template (union, max 3 lookups).
+        final seen = <String>{};
+        final merged = <SalonSummary>[];
+        for (final t in templateIds.take(3)) {
+          final r = await repo.salons(
+              lat: _lat,
+              lng: _lng,
+              radiusKm: _lat == null ? null : 25,
+              category: category.value,
+              templateId: t,
+              sort: effSort);
+          for (final s in r.items) {
+            if (seen.add(s.id)) merged.add(s);
+          }
+        }
+        p = Paged(merged, null);
+      } else {
+        p = await repo.salons(
+          lat: _lat,
+          lng: _lng,
+          radiusKm: _lat == null ? null : 25,
+          q: _effectiveQuery,
+          category: category.value,
+          sort: effSort,
+        );
+      }
       var items = p.items;
-      if (serviceNames.isNotEmpty) {
+      if (serviceNames.isNotEmpty && templateIds.isEmpty) {
         // When the API returns service names, keep salons offering any mapped service.
         final want = serviceNames.map((e) => e.toLowerCase()).toSet();
         final filtered = items

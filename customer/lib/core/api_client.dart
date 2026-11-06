@@ -29,13 +29,46 @@ class ApiClient {
   void Function()? onSessionExpired;
 
   Future<bool>? _refreshing;
+  final Future<void> Function(Duration) _sleep;
+  final Random _rnd;
+
+  /// GETs are retried this many times on 429 (writes never are).
+  static const maxGetRetries = 2;
+  static const maxRetryWait = Duration(seconds: 8);
+
+  /// Retry-After if sent, else exponential backoff; always plus jitter, capped.
+  Duration retryDelay(int attempt, int? retryAfterSec) {
+    final base = retryAfterSec != null && retryAfterSec > 0
+        ? Duration(seconds: retryAfterSec)
+        : Duration(milliseconds: 500 * (1 << attempt));
+    final jitter = Duration(milliseconds: _rnd.nextInt(400));
+    final d = base + jitter;
+    return d > maxRetryWait ? maxRetryWait : d;
+  }
+
+  static int? _retryAfter(Response<dynamic> r) {
+    final v = r.headers.value('retry-after');
+    if (v == null) return null;
+    final n = int.tryParse(v.trim());
+    if (n != null) return n;
+    final t = DateTime.tryParse(v.trim());
+    if (t != null) {
+      final d = t.difference(DateTime.now()).inSeconds;
+      return d > 0 ? d : 1;
+    }
+    return null;
+  }
 
   ApiClient({
     required String baseUrl,
     required this.tokens,
     HttpClientAdapter? adapter,
     this.onSessionExpired,
-  })  : dio = Dio(BaseOptions(
+    Future<void> Function(Duration)? sleep,
+    Random? random,
+  })  : _sleep = sleep ?? Future<void>.delayed,
+        _rnd = random ?? Random(),
+        dio = Dio(BaseOptions(
           baseUrl: baseUrl,
           connectTimeout: const Duration(seconds: 15),
           receiveTimeout: const Duration(seconds: 20),
@@ -131,13 +164,22 @@ class ApiClient {
       headers: {'Idempotency-Key': ?idempotencyKey},
     );
     Response<dynamic> res;
-    try {
-      res = await dio.request<dynamic>(path,
-          queryParameters: query?..removeWhere((k, v) => v == null), data: body, options: opts);
-    } on DioException catch (e) {
-      throw ApiException(ApiException.network,
-          'Can\'t reach Trim. Check your connection and try again.',
-          status: e.response?.statusCode);
+    var attempt = 0;
+    while (true) {
+      try {
+        res = await dio.request<dynamic>(path,
+            queryParameters: query?..removeWhere((k, v) => v == null), data: body, options: opts);
+      } on DioException catch (e) {
+        throw ApiException(ApiException.network,
+            'Can\'t reach Trim. Check your connection and try again.',
+            status: e.response?.statusCode);
+      }
+      if (res.statusCode == 429 && method.toUpperCase() == 'GET' && attempt < maxGetRetries) {
+        await _sleep(retryDelay(attempt, _retryAfter(res)));
+        attempt++;
+        continue;
+      }
+      break;
     }
     final code = res.statusCode ?? 0;
     if (code >= 200 && code < 300) {
@@ -150,7 +192,7 @@ class ApiClient {
       }
       return b;
     }
-    throw ApiException.fromEnvelope(code, res.data);
+    throw ApiException.fromEnvelope(code, res.data, retryAfterSec: _retryAfter(res));
   }
 
   Future<dynamic> get(String p, {Map<String, dynamic>? query, bool auth = true, Map<String, dynamic>? meta}) =>

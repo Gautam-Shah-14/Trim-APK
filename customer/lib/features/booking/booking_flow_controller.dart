@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:get/get.dart';
 
 import '../../app/config.dart';
@@ -51,6 +52,19 @@ class BookingFlowController extends GetxController {
 
   /// Inline message (e.g. SLOT_TAKEN, HOLD_EXPIRED, network).
   final message = RxnString();
+
+  /// One-tap alternatives offered by the server with 409 SLOT_TAKEN.
+  final alternatives = <Slot>[].obs;
+
+  /// Availability is never refetched automatically more often than this.
+  static const minRefreshGap = Duration(seconds: 10);
+  DateTime? _lastSlotsLoad;
+  String? _lastSlotsKey;
+  AppLifecycleListener? _life;
+
+  /// serverNow - deviceNow, estimated from the booking's server-side createdAt,
+  /// so the countdown follows the server's holdExpiresAt even with a skewed clock.
+  Duration _skew = Duration.zero;
 
   Timer? _timer;
   String? _holdKey;
@@ -121,10 +135,36 @@ class BookingFlowController extends GetxController {
   void setDate(DateTime d) {
     date.value = d;
     selectedSlot.value = null;
-    loadSlots();
+    alternatives.clear();
+    loadSlots(force: true);
   }
 
-  Future<void> loadSlots() async {
+  @override
+  void onInit() {
+    super.onInit();
+    if (autoTick) {
+      _life = AppLifecycleListener(onResume: () {
+        if (step.value == 2) refreshOnFocus();
+      });
+    }
+  }
+
+  /// Refresh-on-focus: only refetches when the data is older than [minRefreshGap].
+  Future<void> refreshOnFocus() => loadSlots();
+
+  /// [force] is for explicit user gestures (retry, pull-to-refresh, date change).
+  Future<void> loadSlots({bool force = false}) async {
+    final key = '${salon.summary.id}|${staffId.value}|${selectedServiceIds.toList()..sort()}|${date.value.toIso8601String().substring(0, 10)}';
+    final last = _lastSlotsLoad;
+    if (!force &&
+        last != null &&
+        key == _lastSlotsKey &&
+        clock().difference(last) < minRefreshGap &&
+        slotsState.value != ViewState.error) {
+      return; // fresh enough: do not poll
+    }
+    _lastSlotsKey = key;
+    _lastSlotsLoad = clock();
     slotsState.value = ViewState.loading;
     slotsError.value = null;
     try {
@@ -153,6 +193,7 @@ class BookingFlowController extends GetxController {
     message.value = null;
     phase.value = FlowPhase.holding;
     // Same key when retrying the same slot (idempotent), new key for a new slot.
+    alternatives.clear();
     final sig = '${slot.staffId}|${slot.startsAt.toIso8601String()}|${selectedServiceIds.toList()..sort()}';
     if (_holdKeyFor != sig) {
       _holdKey = newKey();
@@ -167,6 +208,8 @@ class BookingFlowController extends GetxController {
         idempotencyKey: _holdKey!,
       );
       booking.value = b;
+      final created = b.createdAt;
+      _skew = created == null ? Duration.zero : created.difference(clock());
       _confirmKey = newKey();
       phase.value = FlowPhase.held;
       step.value = 3;
@@ -178,7 +221,16 @@ class BookingFlowController extends GetxController {
         message.value = 'Someone just booked that time. Please pick another slot.';
         selectedSlot.value = null;
         _holdKeyFor = null;
-        await loadSlots();
+        if (e.alternatives.isNotEmpty) {
+          // Server suggested free slots: show them as chips, drop the taken one locally.
+          alternatives.assignAll(
+              e.alternatives.map((a) => Slot(a.staffId, a.startsAt, a.endsAt)));
+          slots.removeWhere(
+              (s) => s.staffId == slot.staffId && s.startsAt == slot.startsAt);
+          slotsState.value = slots.isEmpty ? ViewState.empty : ViewState.ready;
+        } else {
+          await loadSlots(force: true);
+        }
       } else {
         message.value = e.message;
       }
@@ -198,7 +250,7 @@ class BookingFlowController extends GetxController {
   void tick() {
     final exp = booking.value?.holdExpiresAt;
     if (exp == null || phase.value != FlowPhase.held) return;
-    final left = exp.difference(clock());
+    final left = exp.difference(clock().add(_skew));
     if (left <= Duration.zero) {
       remaining.value = Duration.zero;
       _timer?.cancel();
@@ -214,6 +266,12 @@ class BookingFlowController extends GetxController {
     final m = r.inMinutes.toString().padLeft(2, '0');
     final s = (r.inSeconds % 60).toString().padLeft(2, '0');
     return '$m:$s';
+  }
+
+  /// One tap on an alternative chip: select it and hold it straight away.
+  Future<bool> holdAlternative(Slot s) async {
+    selectedSlot.value = s;
+    return hold();
   }
 
   // ------------------------------------------------------------ confirm
@@ -261,6 +319,7 @@ class BookingFlowController extends GetxController {
         // The hold expires on its own after 5 minutes.
       }
     }
+    alternatives.clear();
     if (step.value >= 2) await loadSlots();
   }
 
@@ -273,6 +332,7 @@ class BookingFlowController extends GetxController {
   @override
   void onClose() {
     _timer?.cancel();
+    _life?.dispose();
     super.onClose();
   }
 }

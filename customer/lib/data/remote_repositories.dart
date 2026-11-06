@@ -44,18 +44,23 @@ class RemoteAuthRepository implements AuthRepository {
       String? phone,
       String? email,
       required String password}) async {
-    await api.post('/auth/register', auth: false, body: {
+    // 201 returns the same AuthResult as login (tokens + user).
+    return _storeAuth(await api.post('/auth/register', auth: false, body: {
       'fullName': fullName,
-      if (phone != null && phone.isNotEmpty) 'phone': phone,
-      if (email != null && email.isNotEmpty) 'email': email,
+      'phone': ?((phone?.isNotEmpty ?? false) ? phone : null),
+      'email': ?((email?.isNotEmpty ?? false) ? email : null),
       'password': password,
-    });
-    // Register does not return tokens in the contract; sign in right after.
-    return login((phone?.isNotEmpty ?? false) ? phone! : email!, password);
+      'deviceLabel': 'Trim customer app',
+      'client': 'customer_app',
+    }));
   }
 
   @override
-  Future<UserProfile> me() async => UserProfile.fromJson(_map(await api.get('/me')));
+  Future<UserProfile> me() async {
+    final d = _map(await api.get('/me'));
+    // GET /me returns {user, memberships}; tolerate a bare user object.
+    return UserProfile.fromJson(d['user'] is Map ? _map(d['user']) : d);
+  }
 
   @override
   Future<UserProfile> updateProfile({String? fullName, String? avatarMediaId}) async =>
@@ -108,11 +113,13 @@ class RemoteDiscoverRepository implements DiscoverRepository {
     String? q,
     String? category,
     double? minRating,
+    String? templateId,
     String sort = 'distance',
     String? cursor,
   }) async {
     final meta = <String, dynamic>{};
     final d = await api.get('/discover/salons', meta: meta, query: {
+      'templateId': templateId,
       'lat': lat,
       'lng': lng,
       'radiusKm': radiusKm,
@@ -183,7 +190,7 @@ class RemoteBookingRepository implements BookingRepository {
 
   @override
   Future<Booking> cancel(String id) async =>
-      Booking.fromJson(_map(await api.post('/bookings/$id/cancel')));
+      Booking.fromJson(_map(await api.post('/bookings/$id/cancel', body: <String, dynamic>{})));
 
   @override
   Future<Paged<Booking>> list({String? status, String? cursor}) async {

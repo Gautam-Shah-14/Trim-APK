@@ -7,7 +7,8 @@ import 'package:dio/dio.dart';
 class FakeReply {
   final int status;
   final Object? body;
-  const FakeReply(this.status, [this.body]);
+  final Map<String, String> headers;
+  const FakeReply(this.status, [this.body, this.headers = const {}]);
 }
 
 /// Dio adapter that answers from a handler, recording every request.
@@ -25,7 +26,8 @@ class FakeAdapter implements HttpClientAdapter {
       r.body == null ? '' : jsonEncode(r.body),
       r.status,
       headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType]
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+        for (final e in r.headers.entries) e.key: [e.value],
       },
     );
   }

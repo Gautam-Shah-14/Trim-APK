@@ -40,18 +40,37 @@ void main() {
       expect(req.headers.containsKey('Authorization'), isFalse);
     });
 
-    test('register then logs in; omits empty email', () async {
-      final ad = FakeAdapter((o) {
-        if (o.path == '/auth/register') return const FakeReply(201, {'data': {'id': 'u1'}});
-        return const FakeReply(200, {
-          'data': {'accessToken': 'a', 'refreshToken': 'r', 'user': {'id': 'u1', 'fullName': 'Asha'}}
-        });
-      });
+    test('register returns tokens (AuthResult); omits empty email; sends client', () async {
+      final tokens = MemoryTokenStore();
+      final ad = FakeAdapter((o) => const FakeReply(201, {
+            'data': {
+              'accessToken': 'a', 'refreshToken': 'r', 'expiresIn': 900,
+              'user': {'id': 'u1', 'fullName': 'Asha', 'role': 'customer'}, 'memberships': []
+            }
+          }));
+      final repo = RemoteAuthRepository(clientWith(ad, tokens: tokens));
+      final u = await repo.register(fullName: 'Asha', phone: '+919999900000', password: 'Passw0rd1');
+      expect(ad.requests, hasLength(1));
+      expect(ad.requests.single.path, '/auth/register');
+      expect(ad.requests.single.data, isNot(contains('email')));
+      expect(ad.requests.single.data, containsPair('phone', '+919999900000'));
+      expect(ad.requests.single.data, containsPair('client', 'customer_app'));
+      expect(u.fullName, 'Asha');
+      expect(tokens.access, 'a');
+      expect(tokens.refresh, 'r');
+    });
+
+    test('me() reads {user, memberships} and tolerates a bare user', () async {
+      var shape = 0;
+      final ad = FakeAdapter((o) => shape == 0
+          ? const FakeReply(200, {'data': {'user': {'id': 'u1', 'fullName': 'A', 'avatarMediaId': 'm9'}, 'memberships': []}})
+          : const FakeReply(200, {'data': {'id': 'u1', 'fullName': 'B'}}));
       final repo = RemoteAuthRepository(clientWith(ad));
-      await repo.register(fullName: 'Asha', phone: '+919999900000', password: 'Passw0rd1');
-      expect(ad.requests.first.data, isNot(contains('email')));
-      expect(ad.requests.first.data, containsPair('phone', '+919999900000'));
-      expect(ad.requests.last.path, '/auth/login');
+      final a = await repo.me();
+      expect(a.fullName, 'A');
+      expect(a.avatarMediaId, 'm9');
+      shape = 1;
+      expect((await repo.me()).fullName, 'B');
     });
 
     test('logout clears tokens even if the API fails', () async {
@@ -66,7 +85,7 @@ void main() {
     test('salons: query params, cursor and parsing', () async {
       final ad = FakeAdapter((o) => const FakeReply(200, {
             'data': [
-              {'id': 's1', 'name': 'Golden', 'city': 'Pune', 'distanceKm': 1.2, 'rating': 4.5, 'reviewCount': 10, 'logoMediaId': 'm1'}
+              {'id': 's1', 'name': 'Golden', 'city': 'Pune', 'distanceKm': 1.2, 'ratingAvg': '4.50', 'ratingCount': 10, 'logoMediaId': 'm1', 'startingPricePaise': 15000, 'categories': ['Hair']}
             ],
             'meta': {'nextCursor': 'abc'}
           }));
@@ -74,6 +93,10 @@ void main() {
       final p = await repo.salons(lat: 18.5, lng: 73.8, radiusKm: 10, q: 'hair', sort: 'rating');
       expect(p.items.single.name, 'Golden');
       expect(p.items.single.logoMediaId, 'm1');
+      expect(p.items.single.rating, 4.5);
+      expect(p.items.single.reviewCount, 10);
+      expect(p.items.single.minPricePaise, 15000);
+      expect(p.items.single.categories, ['Hair']);
       expect(p.nextCursor, 'abc');
       final q = ad.requests.single.queryParameters;
       expect(q['lat'], 18.5);
@@ -81,6 +104,12 @@ void main() {
       expect(q['sort'], 'rating');
       expect(q['limit'], 20);
       expect(q.containsKey('category'), isFalse);
+    });
+
+    test('salons: templateId is forwarded', () async {
+      final ad = FakeAdapter((o) => const FakeReply(200, {'data': [], 'meta': {'nextCursor': null}}));
+      await RemoteDiscoverRepository(clientWith(ad)).salons(templateId: 'tpl-1');
+      expect(ad.requests.single.queryParameters['templateId'], 'tpl-1');
     });
 
     test('availability: serviceIds joined, date formatted, slots parsed', () async {
@@ -168,6 +197,72 @@ void main() {
           throwsA(isA<ApiException>().having((e) => e.isHoldExpired, 'expired', true)));
     });
 
+    test('cancel sends an (empty) JSON body as the API requires', () async {
+      final ad = FakeAdapter((o) => FakeReply(200, {'data': {...bookingJson, 'status': 'cancelled'}}));
+      final b = await RemoteBookingRepository(clientWith(ad)).cancel('b1');
+      expect(b.status, BookingStatus.cancelled);
+      expect(ad.requests.single.data, <String, dynamic>{});
+    });
+
+    test('hasReview and createdAt are parsed', () async {
+      final ad = FakeAdapter((o) => FakeReply(200, {
+            'data': {...bookingJson, 'status': 'completed', 'hasReview': true, 'createdAt': '2026-11-02T04:00:00.000Z',
+              'items': [{'serviceId': 'v1', 'name': 'Haircut', 'durationMin': 30, 'pricePaise': 30000}]}
+          }));
+      final b = await RemoteBookingRepository(clientWith(ad)).get('b1');
+      expect(b.reviewed, isTrue);
+      expect(b.createdAt, isNotNull);
+      expect(b.items.single.name, 'Haircut');
+    });
+
+    test('409 SLOT_TAKEN carries alternatives; absence is tolerated', () async {
+      var withAlts = true;
+      final ad = FakeAdapter((o) => FakeReply(409, {
+            'error': {
+              'code': 'SLOT_TAKEN',
+              'message': 'taken',
+              if (withAlts)
+                'details': {
+                  'alternatives': [
+                    {'staffId': 'st2', 'startsAt': '2026-11-02T05:00:00.000Z', 'endsAt': '2026-11-02T05:30:00.000Z'}
+                  ]
+                }
+            }
+          }));
+      final repo = RemoteBookingRepository(clientWith(ad));
+      Future<ApiException> run() async {
+        try {
+          await repo.hold(salonId: 's', staffId: 'x', serviceIds: ['v'], startsAt: DateTime.now(), idempotencyKey: 'k');
+        } on ApiException catch (e) {
+          return e;
+        }
+        throw StateError('no throw');
+      }
+      final a = await run();
+      expect(a.alternatives.single.staffId, 'st2');
+      withAlts = false;
+      expect((await run()).alternatives, isEmpty);
+    });
+
+    test('reason CANCEL_CUTOFF is exposed; hold cap reasons get clear wording', () async {
+      var reason = 'CANCEL_CUTOFF';
+      final ad = FakeAdapter((o) => FakeReply(409, {'error': {'code': 'CONFLICT', 'message': 'raw', 'reason': reason}}));
+      final repo = RemoteBookingRepository(clientWith(ad));
+      Future<ApiException> run() async {
+        try {
+          await repo.cancel('b1');
+        } on ApiException catch (e) {
+          return e;
+        }
+        throw StateError('no throw');
+      }
+      expect((await run()).reason, 'CANCEL_CUTOFF');
+      reason = 'ACTIVE_HOLDS_LIMIT';
+      expect((await run()).message, contains('maximum number of slots on hold'));
+      reason = 'ACTIVE_BOOKINGS_LIMIT';
+      expect((await run()).message, contains('limit of active bookings'));
+    });
+
     test('confirm returns qrToken; list passes status', () async {
       final ad = FakeAdapter((o) {
         if (o.path == '/bookings') return FakeReply(200, {'data': [{...bookingJson, 'status': 'confirmed'}], 'meta': {}});
@@ -201,12 +296,12 @@ void main() {
       final cache = <String, String>{};
       final ad = FakeAdapter((o) => const FakeReply(200, {
             'data': [
-              {'id': 'x1', 'name': 'Net Style', 'audience': 'men', 'faceShapes': ['Oval'], 'length': 'short', 'description': 'd', 'services': [{'name': 'Haircut'}]}
+              {'id': 'x1', 'name': 'Net Style', 'audience': 'men', 'faceShapes': ['Oval'], 'length': 'short', 'description': 'd', 'serviceTemplateIds': ['t1', 't2']}
             ]
           }));
       final r = await repoWith(clientWith(ad), cache).list(faceShape: 'Oval', audience: 'men');
       expect(r.single.name, 'Net Style');
-      expect(r.single.serviceNames, ['Haircut']);
+      expect(r.single.serviceTemplateIds, ['t1', 't2']);
       expect(ad.requests.single.queryParameters, {'faceShape': 'Oval', 'audience': 'men'});
       expect(cache.keys, contains('hairstyles.Oval.men'));
     });

@@ -75,6 +75,7 @@ class SalonSummary {
   final List<String> photoMediaIds;
   final int? minPricePaise;
   final List<String> serviceNames;
+  final List<String> categories;
 
   const SalonSummary({
     required this.id,
@@ -88,6 +89,7 @@ class SalonSummary {
     this.photoMediaIds = const [],
     this.minPricePaise,
     this.serviceNames = const [],
+    this.categories = const [],
   });
 
   factory SalonSummary.fromJson(Map<String, dynamic> j) => SalonSummary(
@@ -96,12 +98,15 @@ class SalonSummary {
         city: j['city'] as String?,
         addressLine: j['addressLine'] as String?,
         distanceKm: _dbl(j['distanceKm']),
-        rating: _dbl(j['rating'] ?? j['ratingAvg']) ?? 0,
-        reviewCount: _int(j['reviewCount']),
+        rating: _dbl(j['ratingAvg'] ?? j['rating']) ?? 0,
+        reviewCount: _int(j['ratingCount'] ?? j['reviewCount']),
         logoMediaId: j['logoMediaId'] as String?,
         photoMediaIds: _strs(j['photoMediaIds']),
-        minPricePaise: j['minPricePaise'] == null ? null : _int(j['minPricePaise']),
+        minPricePaise: (j['startingPricePaise'] ?? j['minPricePaise']) == null
+            ? null
+            : _int(j['startingPricePaise'] ?? j['minPricePaise']),
         serviceNames: _strs(j['serviceNames']),
+        categories: _strs(j['categories']),
       );
 }
 
@@ -169,8 +174,10 @@ class SalonDetail {
   final List<OpeningHours> hours;
   final List<SalonService> services;
   final List<StaffMember> staff;
+  final int cancelCutoffMin;
   const SalonDetail(this.summary,
-      {this.description,
+      {this.cancelCutoffMin = 120,
+      this.description,
       this.phone,
       this.lat,
       this.lng,
@@ -187,6 +194,7 @@ class SalonDetail {
       SalonSummary.fromJson(j),
       description: j['description'] as String?,
       phone: j['phone'] as String?,
+      cancelCutoffMin: j['cancelCutoffMin'] == null ? 120 : _int(j['cancelCutoffMin'], 120),
       lat: _dbl(j['lat']),
       lng: _dbl(j['lng']),
       hours: list('hours', OpeningHours.fromJson),
@@ -261,8 +269,10 @@ class Booking {
   final List<BookingItem> items;
   final bool reviewed;
   final int version;
+  final DateTime? createdAt;
 
   const Booking({
+    this.createdAt,
     required this.id,
     required this.salonId,
     this.salonName,
@@ -298,8 +308,9 @@ class Booking {
                 .map((e) => BookingItem.fromJson((e as Map).cast<String, dynamic>()))
                 .toList()
             : const [],
-        reviewed: j['reviewed'] == true || j['review'] != null,
+        reviewed: j['hasReview'] == true || j['reviewed'] == true,
         version: _int(j['version']),
+        createdAt: _dt(j['createdAt']),
       );
 
   Booking copyWith({BookingStatus? status, String? qrToken, bool? reviewed}) => Booking(
@@ -318,6 +329,7 @@ class Booking {
         items: items,
         reviewed: reviewed ?? this.reviewed,
         version: version,
+        createdAt: createdAt,
       );
 
   bool get isUpcoming =>
@@ -370,6 +382,9 @@ class Hairstyle {
   final String? imageMediaId;
   final List<String> serviceNames;
 
+  /// Bookable service templates this style maps to (API: serviceTemplateIds).
+  final List<String> serviceTemplateIds;
+
   const Hairstyle({
     required this.id,
     required this.name,
@@ -381,6 +396,7 @@ class Hairstyle {
     this.maintenance = 'medium',
     this.imageMediaId,
     this.serviceNames = const [],
+    this.serviceTemplateIds = const [],
   });
 
   factory Hairstyle.fromJson(Map<String, dynamic> j) {
@@ -402,6 +418,7 @@ class Hairstyle {
       maintenance: '${j['maintenance'] ?? 'medium'}',
       imageMediaId: j['imageMediaId'] as String?,
       serviceNames: names,
+      serviceTemplateIds: _strs(j['serviceTemplateIds']),
     );
   }
 
@@ -416,5 +433,6 @@ class Hairstyle {
         'maintenance': maintenance,
         'imageMediaId': imageMediaId,
         'serviceNames': serviceNames,
+        'serviceTemplateIds': serviceTemplateIds,
       };
 }

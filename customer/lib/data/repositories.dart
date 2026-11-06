@@ -27,6 +27,7 @@ abstract class DiscoverRepository {
     String? q,
     String? category,
     double? minRating,
+    String? templateId,
     String sort = 'distance',
     String? cursor,
   });

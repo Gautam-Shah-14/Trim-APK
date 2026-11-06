@@ -7,7 +7,7 @@ Two independent Flutter projects, no shared package: `customer/` and `salon/`. T
 `customer/` is the customer Android app (`com.tokenburners.trim`, label "Trim", min SDK 24). Flutter 3.47 / Dart 3.13, GetX. Customers find salons, book slots (5-minute hold), show a QR at the salon, review visits, and use **Style Studio** (on-device face shape and hairstyle ideas).
 
 ### What it does
-Splash, onboarding, sign-up/login (phone or email), Explore (nearby salons via location with manual-city fallback, search, categories, pull-to-refresh, paging), salon detail (photos, hours, services, team, reviews), booking flow (services, stylist or "any", date and time, 5-minute hold with live countdown, confirm; handles 409 `SLOT_TAKEN` and `HOLD_EXPIRED`), ticket screen (big QR, screen brightness boost, cancel up to 2 h before), My bookings (upcoming/past, cancel, review for completed visits), Profile (avatar via `/media`, edit name, change password, theme, delete account), Legal links (open website URLs), About ("A TokenBurners product"). Style Studio: photo (camera or gallery) -> on-device face mesh -> quality gate -> face shape + confidence + manual override -> hairstyle suggestions (men / women / unisex) -> "Save look to gallery" (share card via `gal`) and "Book this style" (jumps to Explore filtered by the mapped service names). Photos never leave the device.
+Splash, onboarding, sign-up/login (phone or email), Explore (nearby salons via location with manual-city fallback, search, categories, pull-to-refresh, paging), salon detail (photos, hours, services, team, reviews), booking flow (services, stylist or "any", date and time, 5-minute hold with live countdown, confirm; handles 409 `SLOT_TAKEN` and `HOLD_EXPIRED`), ticket screen (big QR, screen brightness boost, cancel up to 2 h before), My bookings (upcoming/past, cancel, review for completed visits), Profile (avatar via `/media`, edit name, change password, theme, delete account), Legal links (TokenBurners Privacy Policy, Terms of Use and Cookies Notice open in the browser), About ("A TokenBurners product"). Style Studio: photo (camera or gallery) -> on-device face mesh -> quality gate -> face shape + confidence + manual override -> hairstyle suggestions (men / women / unisex) -> "Save look to gallery" (share card via `gal`) and "Book this style" (jumps to Explore filtered by the mapped service names). Photos never leave the device.
 
 ### Run
 ```
@@ -24,7 +24,7 @@ Mock mode: any phone/email and any password signs in, except the password `wrong
 |---|---|---|
 | `API_BASE_URL` | `http://10.0.2.2:3000/v1` | API root including `/v1`. Cleartext HTTP is only allowed in debug builds. |
 | `USE_MOCK` | `false` | `true` serves fixtures instead of calling the API. |
-| `WEBSITE_URL` | `https://trim.tokenburners.co.in` | Base for in-app legal/policy links. |
+| `WEBSITE_URL` | `https://trim.tokenburners.co.in` | Base for the short Trim product notices. (The Privacy/Terms/Cookies URLs are constants in `lib/app/config.dart`.) |
 
 `customer/.env.example` and `customer/dart_defines.example.json` list every define. Local values go in `dart_defines.json` (gitignored together with `.env`, `key.properties`, `*.jks`, `*.keystore`, `google-services.json`).
 

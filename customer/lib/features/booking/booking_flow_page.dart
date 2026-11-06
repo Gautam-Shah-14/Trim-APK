@@ -316,7 +316,27 @@ class _SlotStep extends StatelessWidget {
       Obx(() => c.message.value == null
           ? const SizedBox.shrink()
           : Padding(
-              padding: const EdgeInsets.all(TrimSpace.s4), child: InlineBanner(c.message.value!))),
+              padding: const EdgeInsets.all(TrimSpace.s4),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                InlineBanner(c.message.value!),
+                if (c.alternatives.isNotEmpty) ...[
+                  const SizedBox(height: TrimSpace.s2),
+                  Text('Free right now:', style: t.bodySmall),
+                  const SizedBox(height: TrimSpace.s1),
+                  Wrap(spacing: 8, runSpacing: 8, children: [
+                    for (final a in c.alternatives)
+                      ActionChip(
+                        key: ValueKey('alt-${a.startsAt.toIso8601String()}-${a.staffId}'),
+                        avatar: const Icon(Icons.bolt, size: 18),
+                        label: Text(
+                            '${DateFormat.jm().format(a.startsAt.toLocal())}${c.staffById(a.staffId) == null ? '' : ' \u2022 ${c.staffById(a.staffId)!.displayName}'}'),
+                        materialTapTargetSize: MaterialTapTargetSize.padded,
+                        onPressed: () => c.holdAlternative(a),
+                      ),
+                  ]),
+                ],
+              ]),
+            )),
       Expanded(
         child: Obx(() {
           switch (c.slotsState.value) {
@@ -327,14 +347,14 @@ class _SlotStep extends StatelessWidget {
                     12, (_) => const Skeleton(width: 84, height: 44, radius: 22))),
               );
             case ViewState.error:
-              return ErrorState(message: c.slotsError.value ?? '', onRetry: c.loadSlots);
+              return ErrorState(message: c.slotsError.value ?? '', onRetry: () => c.loadSlots(force: true));
             case ViewState.empty:
               return EmptyState(
                   title: 'No times available',
                   message: 'Try another day or choose "Any available" stylist.');
             case ViewState.ready:
               return RefreshIndicator(
-                onRefresh: c.loadSlots,
+                onRefresh: () => c.loadSlots(force: true),
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(TrimSpace.s4),

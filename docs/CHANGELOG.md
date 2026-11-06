@@ -5,6 +5,13 @@ All notable changes, Keep a Changelog format.
 ## Customer app
 
 ### Unreleased
+#### Changed
+- Reconciled with `Trim-BE/openapi.yaml`: register returns tokens, `/me` is `{user, memberships}`, salon list fields (`ratingAvg`, `ratingCount`, `startingPricePaise`), booking `hasReview`, cancel sends a body, hairstyles use `serviceTemplateIds`, "Book this style" filters with `templateId`.
+- Legal screen, sign-up consent text and About link directly to the TokenBurners Privacy Policy, Terms of Use and Cookies Notice (single config constant, external browser). Removed any individual's name and legal-form wording; About says "A TokenBurners product".
+#### Added (spec 11.11 contract changes)
+- 429 handling with `Retry-After` + jittered, bounded backoff for GETs and a friendly message for writes.
+- 409 `SLOT_TAKEN` alternatives offered as one-tap chips (tolerated when absent).
+- No automatic availability refetch more often than every 10 s; refresh on app resume; hold countdown corrected for server clock skew; clear messages for hold/booking cap errors.
 - Replaced the generated Flutter starter README with customer-app setup, configuration, feature and verification guidance.
 
 ### 0.1.0 - 2026-11-01

@@ -24,6 +24,8 @@ flutter analyze && flutter test
 4. Register the route; write a controller test against the mock repo (see `test/controllers_test.dart`).
 
 ### Gotchas
+- Rate limits: GETs auto-retry on 429 (bounded); writes do not. Do not add periodic availability polling (spec 11.11: not faster than every 10 s, prefer refresh on focus).
+- Legal URLs live only in `lib/app/config.dart`.
 - Never put secrets in the app; only the `--dart-define` values listed in `.env.example`.
 - Cleartext HTTP is enabled only in `android/app/src/debug`. Release builds need an https `API_BASE_URL`.
 - ML Kit Face Mesh is Android-only and cannot run in `flutter test`, so `FaceAnalysisService` is faked in tests. Classifier prototypes were tuned on synthetic data: validate on real faces before trusting confidence numbers.

@@ -148,6 +148,69 @@ void main() {
     });
   });
 
+  group('429 handling', () {
+    test('GET honours Retry-After, retries with jitter, then succeeds', () async {
+      var calls = 0;
+      final waits = <Duration>[];
+      final ad = FakeAdapter((o) {
+        calls++;
+        if (calls < 3) {
+          return const FakeReply(429, {'error': {'code': 'RATE_LIMITED', 'message': 'slow down'}}, {'retry-after': '2'});
+        }
+        return const FakeReply(200, {'data': {'ok': true}});
+      });
+      final api = ApiClient(
+          baseUrl: 'http://x/v1', tokens: MemoryTokenStore(), adapter: ad,
+          sleep: (d) async => waits.add(d));
+      expect(await api.get('/discover/salons'), {'ok': true});
+      expect(calls, 3);
+      expect(waits, hasLength(2));
+      for (final w in waits) {
+        expect(w, greaterThanOrEqualTo(const Duration(seconds: 2)));
+        expect(w, lessThan(const Duration(milliseconds: 2400)));
+      }
+    });
+
+    test('GET gives up after bounded retries with a friendly message', () async {
+      var calls = 0;
+      final ad = FakeAdapter((o) {
+        calls++;
+        return const FakeReply(429, {'error': {'code': 'RATE_LIMITED', 'message': 'x'}}, {'retry-after': '30'});
+      });
+      final api = ApiClient(
+          baseUrl: 'http://x/v1', tokens: MemoryTokenStore(), adapter: ad, sleep: (d) async {});
+      try {
+        await api.get('/x');
+        fail('should throw');
+      } on ApiException catch (e) {
+        expect(e.isRateLimited, isTrue);
+        expect(e.retryAfterSec, 30);
+        expect(e.message, contains('30 seconds'));
+      }
+      expect(calls, 1 + ApiClient.maxGetRetries);
+    });
+
+    test('exponential backoff without Retry-After is capped', () {
+      final api = ApiClient(baseUrl: 'http://x/v1', tokens: MemoryTokenStore(), adapter: FakeAdapter((o) => const FakeReply(200)));
+      expect(api.retryDelay(0, null), lessThan(const Duration(milliseconds: 1000)));
+      expect(api.retryDelay(1, null), greaterThanOrEqualTo(const Duration(seconds: 1)));
+      expect(api.retryDelay(0, 600), ApiClient.maxRetryWait);
+    });
+
+    test('writes are never retried on 429', () async {
+      var calls = 0;
+      final ad = FakeAdapter((o) {
+        calls++;
+        return const FakeReply(429, {'error': {'code': 'RATE_LIMITED', 'message': 'x'}}, {'retry-after': '3'});
+      });
+      final api = ApiClient(
+          baseUrl: 'http://x/v1', tokens: MemoryTokenStore(), adapter: ad, sleep: (d) async {});
+      await expectLater(api.post('/bookings/hold', body: {}),
+          throwsA(isA<ApiException>().having((e) => e.message, 'message', contains('3 seconds'))));
+      expect(calls, 1);
+    });
+  });
+
   test('newIdempotencyKey is a v4 uuid and unique', () {
     final a = newIdempotencyKey(), b = newIdempotencyKey();
     expect(a, matches(RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$')));

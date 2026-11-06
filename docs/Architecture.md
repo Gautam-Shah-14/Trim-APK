@@ -20,11 +20,28 @@ services/ (location, photos, gallery, ML Kit, url)      studio/face_shape.dart (
 - **Theme.** `app/tokens.dart` is copied from `brand-kit/tokens.dart` (palette, spacing, radius, motion, type); `app/theme.dart` builds light/dark ThemeData from it with Plus Jakarta Sans + Inter via `google_fonts` (divergence: the kit's own TrimTheme expects bundled font families; FilledButton with 52 px height and 12 px radius for large tap targets).
 
 ### Decisions (spec gaps, smallest sensible call)
-- Register returns no tokens in the contract, so the app logs in right after `/auth/register`. Sign-up takes one "phone or email" field (`@` decides). Bare 10-digit numbers are normalised to `+91`.
-- Response shapes not fixed by the spec are parsed leniently: salon list items `{id,name,city,addressLine,distanceKm,rating,reviewCount,logoMediaId,photoMediaIds,minPricePaise,serviceNames}`; booking `{...,items[],qrToken,holdExpiresAt,version}`; hairstyles may carry `serviceNames` or `services[].name`; cursor from `meta.nextCursor`; change password body `{currentPassword,newPassword}`; PATCH `/me` accepts `fullName`, `avatarMediaId`.
+- Sign-up takes one "phone or email" field (`@` decides). Bare 10-digit numbers are normalised to `+91`. `POST /auth/register` returns the same `AuthResult` as login (tokens + user), so the app stores the tokens directly.
+- Response shapes were reconciled against `Trim-BE/openapi.yaml` and the BE DTOs (see below).
 - Manual city (when location is denied) maps to fixed city-centre coordinates sent as `lat/lng`, because the contract has no `city` filter.
+- "Book this style" uses the hairstyle's `serviceTemplateIds` with `GET /discover/salons?templateId=` (union of up to 3 templates). The bundled offline catalog only has service names, so offline/mock mode falls back to `q` + client-side name filtering.
 - Times are shown in the device time zone (salon timezone is not in the contract payloads); fine for India-only v1.
-- Held bookings are released with `POST /bookings/:id/cancel` when the user backs out; if the server rejects it, the hold expires after 5 min.
+- Held bookings are released with `POST /bookings/:id/cancel` (body `{}`, the API requires one) when the user backs out; if the server rejects it, the hold expires after 5 min.
+
+### Contract reconciliation (against openapi.yaml, round 2)
+- `/auth/register` returns tokens (201 AuthResult); `/auth/login` and register send `client: customer_app`. `GET /me` returns `{user, memberships}` (a bare user object is tolerated).
+- Salon list item: `ratingAvg`, `ratingCount`, `startingPricePaise`, `categories`, `distanceKm`, `logoMediaId` (no `serviceNames`/photos). Salon detail adds `reviewCount`, `cancelCutoffMin`, `photoMediaIds`, `hours`, `services`, `staff[].serviceIds`. Pg numerics may arrive as strings and are parsed leniently.
+- Booking: `hasReview` (not `reviewed`), `items[]{serviceId,name,durationMin,pricePaise}`, `createdAt`, `cancelledReason`, `qrToken` only while confirmed. Hairstyle: `serviceTemplateIds`; `audience=men|women` already includes unisex server-side (one request).
+- Error envelope has an optional top-level `reason` (e.g. CANCEL_CUTOFF, QR_OUTDATED); exposed as `ApiException.reason`.
+
+### Scale behaviour (spec section 11.11)
+- **429.** `ApiClient` retries GETs up to 2 times on 429, waiting `Retry-After` (or 0.5 s * 2^n) plus up to 400 ms jitter, capped at 8 s. Writes are never retried; the user sees "Too many requests. Please wait N seconds and try again."
+- **SLOT_TAKEN alternatives.** `error.details.alternatives[{staffId,startsAt,endsAt}]` become one-tap chips ("Free right now"); tapping one holds it immediately. Without alternatives the slot list is refetched. Absence of the field is tolerated.
+- **Availability polling.** Automatic loads (step entry, app resume) are skipped when the same query was loaded less than 10 s ago (`BookingFlowController.minRefreshGap`); explicit gestures (pull-to-refresh, retry, date change) force a load. There is no timer-based polling.
+- **Hold countdown** uses the server `holdExpiresAt`; the device/server clock skew is estimated from the booking's server `createdAt` at hold time.
+- **Caps.** Error reasons that look like hold/booking limits (`*HOLD*` / `*BOOKING*` with CAP|LIMIT|MAX|TOO_MANY) get plain wording; the exact reason codes are not in the OpenAPI yet, so this is pattern-based. `If-None-Match` is not sent (not implemented).
+
+### Legal
+Privacy Policy, Terms of Use and Cookies Notice are TokenBurners pages, linked from one constant block in `lib/app/config.dart` (`AppConfig.privacyUrl/termsUrl/cookiesUrl`) and opened in the external browser from Sign-up, Profile > Legal and About. Short Trim notices (AI suggestion, payments, review guidelines, refund) open from `WEBSITE_URL/legal/<slug>`. The in-app face-photo privacy copy stays. About says only "A TokenBurners product"; no individual or legal-form wording appears.
 - Launcher icon from `brand-kit/app-icon` (adaptive foreground/background/monochrome via flutter_launcher_icons).
 
 

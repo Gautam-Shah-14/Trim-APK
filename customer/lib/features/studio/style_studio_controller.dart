@@ -120,22 +120,9 @@ class StyleStudioController extends GetxController {
     stylesError.value = null;
     try {
       final a = audience.value;
-      final lists = <List<Hairstyle>>[];
-      if (a == 'all') {
-        lists.add(await hairstyles.list(faceShape: s.label));
-      } else if (a == 'unisex') {
-        lists.add(await hairstyles.list(faceShape: s.label, audience: 'unisex'));
-      } else {
-        lists.add(await hairstyles.list(faceShape: s.label, audience: a));
-        lists.add(await hairstyles.list(faceShape: s.label, audience: 'unisex'));
-      }
-      final seen = <String>{};
-      final merged = <Hairstyle>[];
-      for (final l in lists) {
-        for (final h in l) {
-          if (seen.add(h.id)) merged.add(h);
-        }
-      }
+      // The API already includes unisex styles for audience=men|women.
+      final merged = await hairstyles.list(
+          faceShape: s.label, audience: a == 'all' ? null : a);
       styles.assignAll(merged);
       stylesState.value = merged.isEmpty ? ViewState.empty : ViewState.ready;
     } on ApiException catch (e) {

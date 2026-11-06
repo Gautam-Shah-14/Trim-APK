@@ -34,9 +34,6 @@ class AboutPage extends StatelessWidget {
               'is not uploaded. Suggestions are ideas, not a guarantee.'),
         ),
         const SizedBox(height: TrimSpace.s5),
-        Text('Operated by', style: t.titleSmall),
-        Text(AppConfig.operatorLine, style: t.bodyMedium),
-        const SizedBox(height: TrimSpace.s3),
         ListTile(
           contentPadding: EdgeInsets.zero,
           leading: const Icon(Icons.mail_outline),
@@ -68,7 +65,7 @@ class LegalPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Legal and policies')),
       body: ListView(children: [
-        for (final l in legalLinks)
+        for (final l in [...legalLinks, ...productNotices])
           ListTile(
             minTileHeight: 56,
             title: Text(l.title),
@@ -77,7 +74,7 @@ class LegalPage extends StatelessWidget {
           ),
         Padding(
           padding: const EdgeInsets.all(TrimSpace.s4),
-          child: Text('Opens in your browser at ${AppConfig.websiteUrl}',
+          child: Text('Opens in your browser. Privacy Policy, Terms of Use and Cookies Notice are published by TokenBurners.',
               style: Theme.of(context).textTheme.bodySmall),
         ),
       ]),

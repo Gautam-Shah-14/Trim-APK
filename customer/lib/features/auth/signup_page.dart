@@ -123,9 +123,9 @@ class _SignupPageState extends State<SignupPage> {
                   style: Theme.of(context).textTheme.bodySmall,
                   children: [
                     const TextSpan(text: 'By continuing you agree to the '),
-                    _link(context, 'Terms', legalLinks[0].url),
+                    _link(context, 'Terms of Use', AppConfig.termsUrl),
                     const TextSpan(text: ' and '),
-                    _link(context, 'Privacy Policy', legalLinks[1].url),
+                    _link(context, 'Privacy Policy', AppConfig.privacyUrl),
                     const TextSpan(text: '.'),
                   ],
                 ),

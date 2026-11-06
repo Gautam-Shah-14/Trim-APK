@@ -120,7 +120,14 @@ class MockBackend {
     final dur = chosen.fold<int>(0, (a, s) => a + s.durationMin);
     final end = start.add(Duration(minutes: dur));
     if (_overlaps(staffId, start, end)) {
-      throw const ApiException('SLOT_TAKEN', 'That time was just taken. Please pick another slot.', status: 409);
+      final local = start.toLocal();
+      final alts = slots(serviceIds, null, DateTime(local.year, local.month, local.day))
+          .where((x) => !x.startsAt.isBefore(start.toUtc()))
+          .take(3)
+          .map((x) => SlotAlternative(x.staffId, x.startsAt, x.endsAt))
+          .toList();
+      throw ApiException('SLOT_TAKEN', 'That time was just taken. Please pick another slot.',
+          status: 409, alternatives: alts);
     }
     final id = 'bk-${++_seq}';
     final b = Booking(
@@ -129,6 +136,7 @@ class MockBackend {
       status: BookingStatus.held, startsAt: start, endsAt: end, totalDurationMin: dur,
       totalPricePaise: chosen.fold<int>(0, (a, s) => a + s.pricePaise),
       holdExpiresAt: now().add(const Duration(minutes: 5)),
+      createdAt: now(),
       items: chosen.map((s) => BookingItem(s.name, s.durationMin, s.pricePaise)).toList(),
     );
     bookings[id] = b;
@@ -204,7 +212,7 @@ class MockDiscoverRepository implements DiscoverRepository {
   MockDiscoverRepository(this.be);
 
   @override
-  Future<Paged<SalonSummary>> salons({double? lat, double? lng, double? radiusKm, String? q, String? category, double? minRating, String sort = 'distance', String? cursor}) async {
+  Future<Paged<SalonSummary>> salons({double? lat, double? lng, double? radiusKm, String? q, String? category, double? minRating, String? templateId, String sort = 'distance', String? cursor}) async {
     await be.delay();
     var l = MockBackend.salonList.toList();
     if (q != null && q.trim().isNotEmpty) {

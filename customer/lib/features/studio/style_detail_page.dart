@@ -48,7 +48,7 @@ class _StyleDetailPageState extends State<StyleDetailPage> {
 
   void _book() {
     final home = Get.find<HomeController>();
-    home.filterByStyle(style.name, style.serviceNames);
+    home.filterByStyle(style.name, style.serviceNames, templates: style.serviceTemplateIds);
     Get.until((r) => r.settings.name == Routes.home);
     ShellPage.tab.value = 0;
   }

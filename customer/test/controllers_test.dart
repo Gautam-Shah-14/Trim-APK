@@ -7,6 +7,7 @@ import 'package:trim/data/mock_repositories.dart';
 import 'package:trim/data/models.dart';
 import 'package:trim/data/remote_repositories.dart';
 import 'package:trim/data/repositories.dart';
+import 'package:trim/app/config.dart';
 import 'package:trim/features/auth/auth_controller.dart';
 import 'package:trim/features/booking/booking_flow_controller.dart';
 import 'package:trim/features/booking/bookings_controller.dart';
@@ -15,6 +16,8 @@ import 'package:trim/services/services.dart';
 import 'package:trim/studio/face_shape.dart';
 
 import 'face_shape_test.dart' show synth, canonical;
+
+int _keySeq = 0;
 
 class Clock {
   DateTime t = DateTime(2026, 11, 2, 8, 0);
@@ -40,6 +43,16 @@ void main() {
       expect(Validators.newPassword('abcdefg1'), isNull);
       expect(Validators.fullName(' '), 'Enter your name');
     });
+  });
+
+  test('legal links point at the TokenBurners pages and contain no personal name', () {
+    expect(AppConfig.privacyUrl, 'https://tokenburners.co.in/legal/privacy-policy');
+    expect(AppConfig.termsUrl, 'https://tokenburners.co.in/legal/terms-of-use');
+    expect(AppConfig.cookiesUrl, 'https://tokenburners.co.in/legal/cookies-notice');
+    expect(legalLinks.map((l) => l.url), [AppConfig.privacyUrl, AppConfig.termsUrl, AppConfig.cookiesUrl]);
+    final all = [...legalLinks, ...productNotices].map((l) => '${l.title} ${l.url}').join(' ').toLowerCase();
+    expect(all, isNot(contains('sole')));
+    expect(all, isNot(contains('trading as')));
   });
 
   group('AuthController', () {
@@ -89,7 +102,7 @@ void main() {
           preselected: pre,
           clock: clock.call,
           autoTick: false,
-          keyGen: () => 'key-${DateTime.now().microsecondsSinceEpoch}',
+          keyGen: () => 'key-${++_keySeq}',
         );
 
     setUp(() {
@@ -215,6 +228,69 @@ void main() {
       await cc.hold();
       expect(keys.length, 2);
       expect(keys.every((k) => k.isNotEmpty), isTrue);
+    });
+
+    test('SLOT_TAKEN with alternatives: chips offered, no refetch, one tap holds one', () async {
+      await c.loadSlots();
+      final slot = c.slots.firstWhere((s) => s.staffId == 'st1');
+      final other = make();
+      other.date.value = DateTime(2026, 11, 2);
+      await other.loadSlots();
+      other.selectSlot(other.slots.firstWhere((s) => s.startsAt == slot.startsAt && s.staffId == 'st1'));
+      await other.hold();
+
+      c.selectSlot(slot);
+      expect(await c.hold(), isFalse);
+      expect(c.alternatives, isNotEmpty);
+      expect(c.alternatives.every((a) => !a.startsAt.isBefore(slot.startsAt)), isTrue);
+      final alt = c.alternatives.first;
+      expect(await c.holdAlternative(alt), isTrue);
+      expect(c.phase.value, FlowPhase.held);
+      expect(c.booking.value!.startsAt, alt.startsAt);
+      expect(c.alternatives, isEmpty);
+    });
+
+    test('availability is not refetched more often than every 10 s unless forced', () async {
+      var loads = 0;
+      final cc = BookingFlowController(
+        discover: _CountingDiscover(MockDiscoverRepository(be), () => loads++),
+        bookings: MockBookingRepository(be),
+        salon: be.detail('sa1'),
+        preselected: const ['sv1'],
+        clock: clock.call,
+        autoTick: false,
+      );
+      cc.date.value = DateTime(2026, 11, 2);
+      await cc.loadSlots();
+      await cc.refreshOnFocus();
+      expect(loads, 1);
+      clock.t = clock.t.add(const Duration(seconds: 11));
+      await cc.refreshOnFocus();
+      expect(loads, 2);
+      await cc.loadSlots(force: true);
+      expect(loads, 3);
+    });
+
+    test('countdown follows the server hold time even with a skewed device clock', () async {
+      final serverClock = Clock();
+      final skewedBe = MockBackend(now: serverClock.call, latency: Duration.zero);
+      var device = serverClock.t.subtract(const Duration(minutes: 20)); // device is 20 min slow
+      final cc = BookingFlowController(
+        discover: MockDiscoverRepository(skewedBe),
+        bookings: MockBookingRepository(skewedBe),
+        salon: skewedBe.detail('sa1'),
+        preselected: const ['sv1'],
+        clock: () => device,
+        autoTick: false,
+      );
+      cc.date.value = DateTime(2026, 11, 2);
+      await cc.loadSlots();
+      cc.selectSlot(cc.slots.first);
+      await cc.hold();
+      expect(cc.remaining.value, const Duration(minutes: 5));
+      device = device.add(const Duration(minutes: 5, seconds: 1));
+      cc.tick();
+      expect(cc.phase.value, FlowPhase.expired);
     });
 
     test('releaseHold cancels the hold and returns to selection', () async {
@@ -350,6 +426,24 @@ class _SpyBookings implements BookingRepository {
   Future<Booking> get(String id) => inner.get(id);
   @override
   Future<void> review(String bookingId, int rating, String? comment) => inner.review(bookingId, rating, comment);
+}
+
+class _CountingDiscover implements DiscoverRepository {
+  final DiscoverRepository inner;
+  final void Function() onAvailability;
+  _CountingDiscover(this.inner, this.onAvailability);
+  @override
+  Future<List<Slot>> availability({required String salonId, required List<String> serviceIds, String? staffId, required DateTime date}) {
+    onAvailability();
+    return inner.availability(salonId: salonId, serviceIds: serviceIds, staffId: staffId, date: date);
+  }
+  @override
+  Future<Paged<SalonSummary>> salons({double? lat, double? lng, double? radiusKm, String? q, String? category, double? minRating, String? templateId, String sort = 'distance', String? cursor}) =>
+      inner.salons(lat: lat, lng: lng, radiusKm: radiusKm, q: q, category: category, minRating: minRating, templateId: templateId, sort: sort, cursor: cursor);
+  @override
+  Future<SalonDetail> salon(String id) => inner.salon(id);
+  @override
+  Future<Paged<Review>> reviews(String salonId, {String? cursor}) => inner.reviews(salonId, cursor: cursor);
 }
 
 class _FakePhotos implements PhotoSource {
