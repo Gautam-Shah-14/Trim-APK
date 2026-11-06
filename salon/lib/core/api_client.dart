@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:dio/dio.dart';
 
@@ -89,12 +90,56 @@ class AuthInterceptor extends Interceptor {
   }
 }
 
+/// Retries 429 responses (the server did not process them) with the
+/// `Retry-After` delay when present, else exponential backoff, always with
+/// jitter, up to [maxRetries] times. Spec section 11.11.
+class RateLimitInterceptor extends Interceptor {
+  RateLimitInterceptor({
+    required this.dio,
+    this.maxRetries = 3,
+    Future<void> Function(Duration)? sleep,
+    double Function()? random,
+  })  : _sleep = sleep ?? Future<void>.delayed,
+        _random = random ?? Random().nextDouble;
+
+  final Dio dio;
+  final int maxRetries;
+  final Future<void> Function(Duration) _sleep;
+  final double Function() _random;
+
+  /// Delay before retry number [attempt] (0-based).
+  static Duration backoff(int attempt, int? retryAfterSec, double rnd) {
+    final baseMs = retryAfterSec != null
+        ? (retryAfterSec.clamp(0, 20)) * 1000
+        : 500 * (1 << attempt);
+    return Duration(milliseconds: baseMs + (rnd * 400).round());
+  }
+
+  @override
+  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+    final req = err.requestOptions;
+    final tries = (req.extra['rl_tries'] as int?) ?? 0;
+    if (err.response?.statusCode != 429 || tries >= maxRetries) {
+      return handler.next(err);
+    }
+    final ra = int.tryParse(err.response?.headers.value('retry-after') ?? '');
+    await _sleep(backoff(tries, ra, _random()));
+    try {
+      final res = await dio.fetch<dynamic>(req.copyWith(extra: {...req.extra, 'rl_tries': tries + 1}));
+      handler.resolve(res);
+    } on DioException catch (e) {
+      handler.next(e);
+    }
+  }
+}
+
 class ApiClient {
   ApiClient({
     required String baseUrl,
     required this.tokens,
     this.onSessionExpired,
     HttpClientAdapter? adapter,
+    Future<void> Function(Duration)? sleep,
   }) {
     BaseOptions opts() => BaseOptions(
           baseUrl: baseUrl,
@@ -116,6 +161,7 @@ class ApiClient {
       retryDio: retryDio,
       onSessionExpired: () => onSessionExpired?.call(),
     );
+    dio.interceptors.add(RateLimitInterceptor(dio: dio, sleep: sleep));
     dio.interceptors.add(interceptor);
   }
 
@@ -178,6 +224,7 @@ ApiException toApiException(DioException e) {
       code: '${er['code'] ?? 'UNKNOWN'}',
       message: '${er['message'] ?? 'Request failed'}',
       details: er['details'],
+      retryAfter: int.tryParse(res.headers.value('retry-after') ?? ''),
     );
   }
   return ApiException(

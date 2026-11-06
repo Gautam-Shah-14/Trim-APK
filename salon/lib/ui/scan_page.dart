@@ -132,7 +132,7 @@ class _ScanBodyState extends State<_ScanBody> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisAlignment: MainAxisAlignment.center, children: [
             Text('Enter booking code', style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 8),
-            Text('Paste or type the code shown under the customer\'s QR.', style: TrimText.bodySmall.copyWith(color: p.inkMuted)),
+            Text('Paste the booking code the customer shares (the text inside their QR). Use this only if the camera cannot read it.', style: TrimText.bodySmall.copyWith(color: p.inkMuted)),
             const SizedBox(height: 16),
             TextField(
               controller: _manual,

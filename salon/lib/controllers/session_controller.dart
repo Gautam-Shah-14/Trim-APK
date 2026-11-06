@@ -36,6 +36,9 @@ class SessionController extends GetxController {
   final loginError = RxnString();
   final booting = true.obs;
 
+  /// Account still uses a temporary password: the UI asks for a new one once.
+  final mustChangePassword = false.obs;
+
   String get salonId => active.value?.salonId ?? '';
 
   Access get access {
@@ -54,6 +57,7 @@ class SessionController extends GetxController {
         navigate(Routes.login);
       } else {
         user.value = info.user;
+        mustChangePassword.value = info.user.mustChangePassword;
         await _afterAuth(info.memberships, restoreSalon: true);
       }
     } on ApiException {
@@ -70,6 +74,7 @@ class SessionController extends GetxController {
     try {
       final r = await repo.login(identifier.trim(), password, deviceLabel: 'Salon app (Android)');
       user.value = r.user;
+      mustChangePassword.value = r.user.mustChangePassword;
       if (r.memberships.isEmpty) {
         loginError.value = 'This account is not linked to any salon.';
         await repo.logout();
@@ -118,8 +123,13 @@ class SessionController extends GetxController {
     if (salonId.isEmpty) return;
     try {
       subscription.value = await repo.subscription(salonId);
-    } catch (_) {
-      // keep the previous state; banner just doesn't update
+    } catch (e) {
+      // GET /subscription is owner-only: non-owners fall back to the login
+      // membership (readOnly / subscriptionStatus / planCode).
+      final m = active.value;
+      if (m != null && (subscription.value == null || (e is ApiException && e.isForbidden))) {
+        subscription.value = Subscription.fromMembership(m);
+      }
     }
     try {
       salon.value = await repo.getSalon(salonId);

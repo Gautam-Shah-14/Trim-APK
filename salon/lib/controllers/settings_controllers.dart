@@ -261,6 +261,7 @@ class AccountController extends GetxController {
     busy.value = true;
     try {
       await repo.changePassword(current, next);
+      session.mustChangePassword.value = false;
       return null;
     } on ApiException catch (e) {
       final f = e.fieldIssues;

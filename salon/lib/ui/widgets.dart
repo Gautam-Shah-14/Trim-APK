@@ -16,12 +16,15 @@ TrimPalette pal(BuildContext c) =>
 /// Minimum touch target for counter use (bigger than the 48dp guideline).
 const double kTouch = 56;
 
-Future<void> openWebsite([String path = '/portal']) async {
-  final uri = Uri.parse('${AppConfig.websiteUrl}$path');
+Future<void> openWebsite([String path = '/portal']) => openExternal('${AppConfig.websiteUrl}$path');
+
+/// Opens a URL in the external browser.
+Future<void> openExternal(String url) async {
+  final uri = Uri.parse(url);
   try {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   } catch (_) {
-    UiFeedback.error('Open ${AppConfig.websiteUrl} in your browser.');
+    UiFeedback.error('Could not open the link. Open $url in your browser.');
   }
 }
 

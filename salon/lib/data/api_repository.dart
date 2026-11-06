@@ -34,7 +34,7 @@ class ApiRepository implements TrimRepository {
   Future<void> logout() async {
     final rt = await api.tokens.readRefresh();
     try {
-      if (rt != null) await api.post('/auth/logout', body: {'refreshToken': rt});
+      if (rt != null) await api.post('/auth/logout'); // session comes from the access token
     } catch (_) {
       // best effort; always clear locally
     }

@@ -426,7 +426,14 @@ class MockRepository implements TrimRepository {
     final dur = items.fold<int>(0, (a, b) => a + b.durationMin);
     final end = startsAt.add(Duration(minutes: dur));
     final clash = _bookings.values.any((b) => b.staffId == staffId && b.isActive && b.startsAt.isBefore(end) && b.endsAt.isAfter(startsAt));
-    if (clash) throw ApiException(status: 409, code: 'SLOT_TAKEN', message: 'That time was just taken');
+    if (clash) {
+      final alts = (await availability(salonId, serviceIds: serviceIds, staffId: staffId, date: isoDate(startsAt.toLocal())))
+          .where((s) => s.startsAt.isAfter(startsAt))
+          .take(3)
+          .map((s) => {'staffId': s.staffId, 'startsAt': s.startsAt.toIso8601String(), 'endsAt': s.endsAt.toIso8601String()})
+          .toList();
+      throw ApiException(status: 409, code: 'SLOT_TAKEN', message: 'That time was just taken', details: {'alternatives': alts});
+    }
     final st = _staff.firstWhere((s) => s.id == staffId);
     final b = Booking(id: 'bk-${_seq++}', customerName: customerName, customerPhone: customerPhone, staffId: staffId, staffName: st.displayName, source: 'walk_in', status: 'confirmed', startsAt: startsAt.toUtc(), endsAt: end.toUtc(), totalDurationMin: dur, totalPricePaise: items.fold<int>(0, (a, b) => a + b.pricePaise), items: items);
     _bookings[b.id] = b;

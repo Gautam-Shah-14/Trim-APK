@@ -22,13 +22,20 @@ class Page<T> {
 }
 
 class AppUser {
-  AppUser({required this.id, required this.fullName, this.phone, this.email});
+  AppUser({required this.id, required this.fullName, this.phone, this.email, this.mustChangePassword = false});
   final String id;
   final String fullName;
   final String? phone;
   final String? email;
+
+  /// True for accounts created with a temporary password (openapi User.mustChangePassword).
+  final bool mustChangePassword;
   factory AppUser.fromJson(Map j) => AppUser(
-      id: _s(j, 'id') ?? '', fullName: _s(j, 'fullName') ?? '', phone: _s(j, 'phoneE164') ?? _s(j, 'phone'), email: _s(j, 'email'));
+      id: _s(j, 'id') ?? '',
+      fullName: _s(j, 'fullName') ?? '',
+      phone: _s(j, 'phone') ?? _s(j, 'phoneE164'),
+      email: _s(j, 'email'),
+      mustChangePassword: _b(j, 'mustChangePassword'));
 }
 
 class Membership {
@@ -37,7 +44,15 @@ class Membership {
     required this.salonName,
     required this.roleName,
     required this.permissions,
+    this.staffId,
+    this.planCode,
+    this.subscriptionStatus,
+    this.readOnly = false,
   });
+  final String? staffId, planCode, subscriptionStatus;
+
+  /// Server-computed read-only flag (openapi Membership.readOnly).
+  final bool readOnly;
   final String salonId;
   final String salonName;
   final String roleName;
@@ -47,6 +62,10 @@ class Membership {
         salonName: _s(j, 'salonName') ?? '',
         roleName: _s(j, 'roleName') ?? '',
         permissions: _strs(j['permissions']),
+        staffId: _s(j, 'staffId'),
+        planCode: _s(j, 'planCode'),
+        subscriptionStatus: _s(j, 'subscriptionStatus'),
+        readOnly: _b(j, 'readOnly'),
       );
 }
 
@@ -162,14 +181,25 @@ class Subscription {
     this.currentPeriodEnd,
     Limits? limits,
     this.staffUsed = 0,
+    this.readOnlyFlag = false,
   }) : limits = limits ?? Limits();
+
+  /// Fallback for non-owners (GET /subscription is owner-only): built from the
+  /// login membership. Limits are unknown, so only coarse plan hints are used.
+  factory Subscription.fromMembership(Membership m) => Subscription(
+        planCode: m.planCode ?? 'starter',
+        status: m.subscriptionStatus ?? 'active',
+        readOnlyFlag: m.readOnly,
+        limits: Limits(customRoles: m.planCode == 'pro', analyticsLevel: m.planCode == 'pro' ? 'full' : 'basic'),
+      );
   final String planCode;
   final String status; // trialing|active|past_due|halted|cancelled|expired
   final DateTime? trialEndsAt, currentPeriodEnd;
   final Limits limits;
   final int staffUsed;
+  final bool readOnlyFlag;
 
-  bool get isReadOnly => const {'halted', 'expired', 'cancelled'}.contains(status);
+  bool get isReadOnly => readOnlyFlag || const {'halted', 'expired', 'cancelled'}.contains(status);
   bool get isPastDue => status == 'past_due';
   bool get isTrial => status == 'trialing';
 

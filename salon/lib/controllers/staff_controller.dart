@@ -55,7 +55,7 @@ class StaffController extends GetxController with Loadable {
     planLimitHit.value = false;
     try {
       final s = await repo.createStaff(session.salonId,
-          fullName: fullName.trim(), phone: phone?.trim(), email: email?.trim(), tempPassword: tempPassword, roleId: roleId);
+          fullName: fullName.trim(), phone: _e164(phone), email: email?.trim(), tempPassword: tempPassword, roleId: roleId);
       staff.add(s);
       return null;
     } on ApiException catch (e) {
@@ -71,6 +71,13 @@ class StaffController extends GetxController with Loadable {
     } finally {
       saving.value = false;
     }
+  }
+
+  static String? _e164(String? p) {
+    final t = (p ?? '').trim();
+    if (t.isEmpty || t.startsWith('+')) return t.isEmpty ? null : t;
+    final d = t.replaceAll(RegExp(r'D'), '');
+    return d.length == 10 ? '+91$d' : '+$d';
   }
 
   Future<void> setActive(StaffMember s, bool active) async {

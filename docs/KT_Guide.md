@@ -58,6 +58,8 @@ flutter analyze && flutter test
 4. Add a controller test using `signedIn('owner')` from `test/helpers/fixtures.dart`.
 
 ### Gotchas
+- The API client retries 429s itself (`RateLimitInterceptor`); availability calls go through `AvailabilityGate` (10 s minimum gap per query, `force: true` after a conflict).
+- `GET /subscription` is owner-only; `SessionController` falls back to the login membership for non-owners.
 - Permissions are only for hiding UI; never rely on them for security.
 - `Access.canWrite` already folds in read-only mode; use the `can...` getters, not raw permission strings, for write actions.
 - Idempotency keys must change when the request body changes (see `BillController`), otherwise the API returns 422.

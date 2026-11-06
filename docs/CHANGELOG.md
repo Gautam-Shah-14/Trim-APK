@@ -21,6 +21,12 @@ All notable changes, Keep a Changelog format.
 
 ### Unreleased
 - Replaced the generated Flutter starter README with salon-app setup, configuration, feature and verification guidance.
+#### Changed (client contract, spec 11.11)
+- Reconciled requests with `Trim-BE/openapi.yaml`: membership readOnly/subscriptionStatus/planCode/staffId used (non-owners no longer depend on the owner-only subscription endpoint), logout sends no body, salon PATCH sends billFooter only when changed, staff phone normalised to E.164, mustChangePassword prompts a password change.
+- 429 handling with Retry-After and jittered backoff; availability throttled to one request per 10 s per query; SLOT_TAKEN shows server alternatives in walk-in booking (and reschedule).
+- Manual check-in text now says the code is the text inside the customer's QR.
+- Added an About and legal screen linking to the Privacy Policy, Terms of Use and Cookies Notice on tokenburners.co.in (external browser). Footer copy is "A TokenBurners product".
+- Not done: async analytics export 202 {jobId} (not in openapi), If-None-Match on GETs.
 
 ### 0.1.0 - 2026-11-01
 #### Added

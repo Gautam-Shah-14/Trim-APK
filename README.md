@@ -46,6 +46,9 @@ flutter build apk --debug     # needs Android SDK + cmdline-tools + accepted lic
 ### What it does
 Login (staff or owner, `client: salon_app`, salon switcher when there are several memberships), permission-aware home (today's queue grouped by staff, next-up card), QR scanner with manual-code fallback and unmistakable result screens (checked in / already checked in / wrong salon / outside window / invalid QR) with haptics, walk-in booking from the availability endpoint, day view + booking detail (reschedule with optimistic `version` lock, cancel, no-show, complete), quick bill (services/custom items, discount, split payments across the salon's enabled methods, idempotency key, PDF share sheet), bills history + void, services and prices (from templates or custom), staff (add with temp password, role change, deactivate/reactivate, per-staff services, plan-limit message), roles (view; editor only on Pro), payment methods + UPI id, salon profile / logo / opening hours / closures, reviews + replies, basic analytics, subscription status banner and read-only mode, account (change password, sign out).
 
+### Legal
+More, Account and settings, About and legal opens the Privacy Policy, Terms of Use and Cookies Notice on tokenburners.co.in in the external browser (constants in `lib/core/config.dart`). A TokenBurners product.
+
 ### Run
 ```
 cd salon

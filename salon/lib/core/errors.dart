@@ -5,6 +5,7 @@ class ApiException implements Exception {
     required this.code,
     required this.message,
     this.details,
+    this.retryAfter,
   });
 
   /// HTTP status, 0 when there was no response (offline / timeout).
@@ -13,11 +14,16 @@ class ApiException implements Exception {
   final String message;
   final dynamic details;
 
+  /// Seconds from the `Retry-After` header on a 429, when present.
+  final int? retryAfter;
+
   bool get isNetwork => status == 0;
   bool get isForbidden => status == 403 && code == 'FORBIDDEN';
   bool get isSubscriptionInactive => code == 'SUBSCRIPTION_INACTIVE';
   bool get isPlanLimit => code == 'PLAN_LIMIT';
   bool get isVersionMismatch => code == 'VERSION_MISMATCH';
+  bool get isRateLimited => status == 429 || code == 'RATE_LIMITED';
+  bool get isSlotTaken => code == 'SLOT_TAKEN';
   bool get isUnauthenticated => status == 401;
 
   /// Per-field validation issues from `details: [{field, issue}]`.
@@ -37,6 +43,7 @@ class ApiException implements Exception {
   /// Short, user-presentable text for snackbars/banners.
   String get friendly {
     if (isNetwork) return 'No connection. Check your internet and retry.';
+    if (isRateLimited) return 'Too many requests. Wait a few seconds and retry.';
     if (isForbidden) return 'Your role does not allow this action.';
     if (isSubscriptionInactive) {
       return 'This salon is in read-only mode. Manage the plan on the Trim website.';

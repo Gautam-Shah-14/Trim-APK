@@ -4,6 +4,8 @@ import '../core/errors.dart';
 import '../core/format.dart';
 import '../data/models.dart';
 import '../data/repository.dart';
+import 'availability_gate.dart';
+import 'walkin_controller.dart';
 import 'base.dart';
 import 'session_controller.dart';
 
@@ -87,7 +89,10 @@ class BookingsController extends GetxController with Loadable {
 
 /// Actions on a single booking: reschedule (optimistic lock), cancel, no-show, complete.
 class BookingDetailController extends GetxController {
-  BookingDetailController(this.repo, this.session, Booking initial) : booking = initial.obs;
+  BookingDetailController(this.repo, this.session, Booking initial, {AvailabilityGate? gate})
+      : booking = initial.obs,
+        _gate = gate ?? AvailabilityGate();
+  final AvailabilityGate _gate;
 
   final TrimRepository repo;
   final SessionController session;
@@ -136,7 +141,7 @@ class BookingDetailController extends GetxController {
       _act(() => repo.completeBooking(session.salonId, booking.value.id), ok: 'Marked complete', status: 'completed');
 
   /// Slots for the booking's own services on [pickedDate] with the same staff.
-  Future<void> loadSlots() async {
+  Future<void> loadSlots({bool force = false}) async {
     slotsLoading.value = true;
     slotsError.value = null;
     try {
@@ -146,8 +151,11 @@ class BookingDetailController extends GetxController {
         slotsError.value = 'This booking has no linked services, so open slots cannot be computed.';
         return;
       }
-      final all = await repo.availability(session.salonId,
-          serviceIds: ids, staffId: booking.value.staffId, date: isoDate(pickedDate.value));
+      final all = await _gate.fetch(
+          '${ids.join(",")}|${booking.value.staffId}|${isoDate(pickedDate.value)}',
+          () => repo.availability(session.salonId,
+              serviceIds: ids, staffId: booking.value.staffId, date: isoDate(pickedDate.value)),
+          force: force);
       slots.assignAll(all);
     } catch (e) {
       slotsError.value = errorText(e);
@@ -169,7 +177,15 @@ class BookingDetailController extends GetxController {
       UiFeedback.info('Moved to ${fmtDateTime(nb.startsAt)}');
       return true;
     } on ApiException catch (e) {
-      if (e.isVersionMismatch) {
+      if (e.isSlotTaken) {
+        UiFeedback.error('That time was just taken. Pick another slot.');
+        final alts = WalkInController.parseAlternatives(e.details);
+        if (alts.isNotEmpty) {
+          slots.assignAll(alts);
+        } else {
+          await loadSlots(force: true);
+        }
+      } else if (e.isVersionMismatch) {
         conflict.value = true;
         UiFeedback.error('This booking was changed by someone else. Reload and try again.');
       } else {

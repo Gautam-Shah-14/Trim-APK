@@ -5,12 +5,14 @@ import '../core/errors.dart';
 import '../core/format.dart';
 import '../data/models.dart';
 import '../data/repository.dart';
+import 'availability_gate.dart';
 import 'base.dart';
 import 'session_controller.dart';
 
 /// Walk-in booking: services -> staff -> time (from the availability endpoint) -> confirm.
 class WalkInController extends GetxController {
-  WalkInController(this.repo, this.session);
+  WalkInController(this.repo, this.session, {AvailabilityGate? gate}) : _gate = gate ?? AvailabilityGate();
+  final AvailabilityGate _gate;
   final TrimRepository repo;
   final SessionController session;
 
@@ -21,6 +23,9 @@ class WalkInController extends GetxController {
   final date = DateTime.now().obs;
   final slots = <Slot>[].obs;
   final picked = Rxn<Slot>();
+
+  /// Server-suggested alternatives after SLOT_TAKEN (details.alternatives).
+  final alternatives = <Slot>[].obs;
   final name = ''.obs;
   final phone = ''.obs;
 
@@ -77,16 +82,20 @@ class WalkInController extends GetxController {
     slots.clear();
     picked.value = null;
     slotsError.value = null;
+    alternatives.clear();
   }
 
-  Future<void> loadSlots() async {
+  Future<void> loadSlots({bool force = false}) async {
     if (selectedServiceIds.isEmpty) return;
     slotsLoading.value = true;
     slotsError.value = null;
     picked.value = null;
     try {
-      final all = await repo.availability(session.salonId,
-          serviceIds: selectedServiceIds.toList(), staffId: staffId.value, date: isoDate(date.value));
+      final ids = selectedServiceIds.toList()..sort();
+      final all = await _gate.fetch(
+          '${ids.join(",")}|${staffId.value}|${isoDate(date.value)}',
+          () => repo.availability(session.salonId, serviceIds: ids, staffId: staffId.value, date: isoDate(date.value)),
+          force: force);
       // "Any staff": one slot per start time (first available staff).
       if (staffId.value == null) {
         final seen = <int>{};
@@ -120,6 +129,20 @@ class WalkInController extends GetxController {
     return d.length == 10 ? '+91$d' : '+$d';
   }
 
+  /// `details.alternatives[{staffId, startsAt, endsAt}]` from a 409 SLOT_TAKEN; tolerates absence.
+  static List<Slot> parseAlternatives(dynamic details) {
+    if (details is Map && details['alternatives'] is List) {
+      return (details['alternatives'] as List).whereType<Map>().map(Slot.fromJson).toList();
+    }
+    return [];
+  }
+
+  void useAlternative(Slot s) {
+    if (!slots.any((x) => x.staffId == s.staffId && x.startsAt == s.startsAt)) slots.add(s);
+    picked.value = slots.firstWhere((x) => x.staffId == s.staffId && x.startsAt == s.startsAt);
+    alternatives.clear();
+  }
+
   Future<bool> submit() async {
     final err = validationError;
     if (err != null) {
@@ -142,7 +165,9 @@ class WalkInController extends GetxController {
       if (e.code == 'SLOT_TAKEN') {
         UiFeedback.error('That slot was just taken. Pick another time.');
         _key = const Uuid().v4();
-        await loadSlots();
+        picked.value = null;
+        alternatives.assignAll(parseAlternatives(e.details));
+        if (alternatives.isEmpty) await loadSlots(force: true);
       } else {
         session.fail(e);
       }

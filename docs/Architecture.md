@@ -45,13 +45,23 @@ ui/ (pages, widgets)  ->  controllers/ (GetX, UI state)  ->  data/TrimRepository
 - **Check-in.** `ScanController` pre-checks the QR locally (well-formed token, salon id in payload) then calls `POST /salons/:id/checkin`; `mapCheckinError` maps the response to `ScanOutcome`.
 - **Media.** `image_picker` + `flutter_image_compress` shrink to <= 200 KB JPEG, base64 to `POST /media`; lists only carry media ids and images load from `GET /media/:id`.
 
-### Decisions (spec gaps, smallest sensible call)
-- `/me` is assumed to return `{user, memberships[]}` (or the user fields with `memberships`) so a stored session can restore permissions on app start.
-- Subscription payload parsed leniently: `{plan:{code,...}|planCode, status, trialEndsAt, currentPeriodEnd, limits:{maxStaff,customRoles,analyticsLevel,csvExport}|plan limits, usage:{staff}}`.
-- Pagination cursor read from `meta.nextCursor`.
-- Reschedule is `PATCH /salons/:id/bookings/:bookingId` with `{startsAt, staffId?, version}`; no-show and cancel are `POST .../no-show` and `.../cancel`.
-- Hours `PUT /salons/:id/hours` body `{hours:[{weekday,opens,closes,isClosed}]}`; closures at `/salons/:id/closures`; payment methods `PUT .../payment-methods` body `{methods:[{code,label,isEnabled,upiId}]}`; review reply body `{replyText}`; change password body `{currentPassword,newPassword}`.
-- The manual check-in fallback accepts the full QR token (paste or type) because the spec defines no short code.
-- PDF bills use "Rs." (PDF core fonts lack the rupee glyph) and Latin text; they are plain receipts, not GST tax invoices.
-- Launcher icon is `brand-kit/salon-app` (pin plus scissors badge); theme is `brand-kit/tokens.dart` (including `TrimRadius.lg` 16 for cards and sheets). Fonts Plus Jakarta Sans and Inter ship as variable TTFs in `assets/fonts`.
-- Android namespace is `com.tokenburners.trim_salon` (from `flutter create`); `applicationId` is `com.tokenburners.trim.salon`.
+### Contract reconciliation (against Trim-BE/openapi.yaml, round 2)
+Paths, request bodies and query params now match openapi.yaml (checked for login, refresh, change-password, /me, media, salon profile, hours, closures, services, staff, roles, bookings incl. PATCH reschedule with version, check-in, invoices, payment methods, reviews, analytics summary, subscription). Remaining notes:
+- Response schemas for most entities are loose in openapi (additionalProperties), so models are parsed leniently. `/me` is read as `{user, memberships}` or the user fields plus `memberships`; if it cannot be read, a stored session sends the user back to login.
+- `Membership` carries `readOnly`, `subscriptionStatus`, `planCode`, `staffId`. `GET /subscription` is owner-only, so non-owners get a subscription built from their membership (the read-only banner still works; limits are coarse hints).
+- `User.mustChangePassword` (temp-password staff): the app opens Change password once after sign-in.
+- Logout sends no body (the session comes from the access token). Invoices and walk-in bookings send `Idempotency-Key`.
+- Salon PATCH sends `billFooter` only when it changed (it needs the Pro bill_templates entitlement) and sends null for emptied nullable fields.
+- Pagination cursor: `meta.nextCursor`. Staff phone is normalised to +91 E.164 for 10-digit input.
+- Not in openapi, so skipped: async analytics export `202 {jobId}` (only `export.csv` exists and the app does not use it), `If-None-Match` on GETs (not implemented), rate-limit headers other than `Retry-After`.
+
+### Spec 11.11 client behaviour
+- 429: `RateLimitInterceptor` retries up to 3 times, delay = `Retry-After` (capped at 20 s) or 0.5/1/2 s, plus up to 0.4 s jitter; then surfaces RATE_LIMITED with a friendly message.
+- 409 SLOT_TAKEN: walk-in booking shows `details.alternatives` as tappable times (reschedule swaps its slot list); without alternatives it force-refreshes availability.
+- Availability is requested at most once per 10 s for the same query (`AvailabilityGate`); conflicts force a refresh.
+
+### Other decisions
+- The manual check-in fallback accepts the full QR token text (the spec defines no short code); the screen says so.
+- PDF bills use "Rs." (PDF core fonts lack the rupee glyph) and Latin text only; they are plain receipts, not GST tax invoices.
+- Legal links (Privacy Policy, Terms of Use, Cookies Notice) are constants in `core/config.dart` and open in the external browser from More, Account and settings, About and legal. Copy says "A TokenBurners product".
+- Launcher icon is `brand-kit/salon-app`; theme is `brand-kit/tokens.dart`. Fonts ship as variable TTFs. Android namespace `com.tokenburners.trim_salon`, applicationId `com.tokenburners.trim.salon`.

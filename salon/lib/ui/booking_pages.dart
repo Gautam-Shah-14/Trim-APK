@@ -225,6 +225,27 @@ class WalkInPage extends StatelessWidget {
               ]),
               if (c.eligibleStaff.isEmpty) const DisabledReason('No staff member offers all of these services together.'),
               const SectionHeader('Time'),
+              if (c.alternatives.isNotEmpty) ...[
+                Card(
+                  color: p.amberSoft,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('That time was just taken. Try one of these:', style: TrimText.title),
+                      const SizedBox(height: 8),
+                      Wrap(spacing: 8, runSpacing: 8, children: [
+                        for (final a in c.alternatives)
+                          ActionChip(
+                            materialTapTargetSize: MaterialTapTargetSize.padded,
+                            label: Text(fmtTime(a.startsAt)),
+                            onPressed: () => c.useAlternative(a),
+                          ),
+                      ]),
+                    ]),
+                  ),
+                ),
+                const SizedBox(height: 8),
+              ],
               OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(kTouch)),
                 icon: const Icon(Icons.calendar_today),

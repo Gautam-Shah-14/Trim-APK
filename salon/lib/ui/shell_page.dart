@@ -26,6 +26,15 @@ class _ShellPageState extends State<ShellPage> {
   _Tab _tab = _Tab.home;
   final s = Get.find<SessionController>();
 
+  @override
+  void initState() {
+    super.initState();
+    // Staff created with a temporary password must pick their own (openapi User.mustChangePassword).
+    if (s.mustChangePassword.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => Get.to(() => const ChangePasswordPage()));
+    }
+  }
+
   List<_Tab> _tabs() {
     final a = s.access;
     return [

@@ -730,12 +730,13 @@ class _ProfilePageState extends State<ProfilePage> {
                   onPressed: edit
                       ? () => c.saveProfile({
                             'name': name.text.trim(),
-                            'description': desc.text.trim(),
-                            'phone': phone.text.trim(),
-                            'addressLine': addr.text.trim(),
-                            'city': city.text.trim(),
-                            'pincode': pin.text.trim(),
-                            'billFooter': footer.text.trim(),
+                            'description': _nz(desc.text),
+                            'phone': _nz(phone.text),
+                            'addressLine': _nz(addr.text),
+                            'city': _nz(city.text),
+                            'pincode': _nz(pin.text),
+                            // billFooter needs the Pro bill_templates entitlement: only send when changed.
+                            if (footer.text.trim() != (sal.billFooter ?? '')) 'billFooter': _nz(footer.text),
                           })
                       : null),
               const SectionHeader('Opening hours'),
@@ -758,6 +759,8 @@ class _ProfilePageState extends State<ProfilePage> {
       );
     });
   }
+
+  static String? _nz(String s) => s.trim().isEmpty ? null : s.trim();
 
   Future<void> _addClosure(BuildContext context) async {
     final d = await showDatePicker(context: context, initialDate: DateTime.now(), firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 365)));
@@ -1015,6 +1018,7 @@ class SettingsPage extends StatelessWidget {
         if (s.memberships.length > 1)
           ListTile(leading: const Icon(Icons.swap_horiz), title: const Text('Switch salon'), onTap: () => Get.offAllNamed(Routes.switcher)),
         ListTile(leading: const Icon(Icons.public), title: const Text('Trim website'), subtitle: Text(AppConfig.websiteUrl), onTap: () => openWebsite('')),
+        ListTile(leading: const Icon(Icons.info_outline), title: const Text('About & legal'), trailing: const Icon(Icons.chevron_right), onTap: () => Get.to(() => const AboutPage())),
         const Divider(),
         ListTile(
           leading: Icon(Icons.logout, color: pal(context).danger),
@@ -1027,6 +1031,21 @@ class SettingsPage extends StatelessWidget {
       ]),
     );
   }
+}
+
+class AboutPage extends StatelessWidget {
+  const AboutPage({super.key});
+  @override
+  Widget build(BuildContext context) => _scaffold(
+        'About & legal',
+        ListView(children: [
+          const ListTile(title: Text('Trim Salon'), subtitle: Text('Version 0.1.0 · A TokenBurners product')),
+          const Divider(),
+          ListTile(leading: const Icon(Icons.privacy_tip_outlined), title: const Text('Privacy Policy'), trailing: const Icon(Icons.open_in_new), onTap: () => openExternal(AppConfig.legalPrivacyUrl)),
+          ListTile(leading: const Icon(Icons.gavel_outlined), title: const Text('Terms of Use'), trailing: const Icon(Icons.open_in_new), onTap: () => openExternal(AppConfig.legalTermsUrl)),
+          ListTile(leading: const Icon(Icons.cookie_outlined), title: const Text('Cookies Notice'), trailing: const Icon(Icons.open_in_new), onTap: () => openExternal(AppConfig.legalCookiesUrl)),
+        ]),
+      );
 }
 
 class ChangePasswordPage extends StatelessWidget {
