@@ -25,6 +25,20 @@ class AuthController extends GetxController {
   /// Server-reported field errors (VALIDATION_FAILED details).
   final fieldErrors = <String, String>{}.obs;
 
+  /// Set by Deps: start background sync after sign-in, clear notifications on sign-out.
+  Future<void> Function()? onSignedIn;
+  Future<void> Function()? onSignedOut;
+
+  void _signedIn() {
+    status.value = AuthStatus.signedIn;
+    onSignedIn?.call().catchError((_) {});
+  }
+
+  void _signedOut() {
+    status.value = AuthStatus.signedOut;
+    onSignedOut?.call().catchError((_) {});
+  }
+
   bool get isSignedIn => status.value == AuthStatus.signedIn;
 
   /// Decides the first route: onboarding -> login -> home.
@@ -33,7 +47,7 @@ class AuthController extends GetxController {
     if (await repo.hasSession()) {
       try {
         user.value = await repo.me();
-        status.value = AuthStatus.signedIn;
+        _signedIn();
         return Routes.home;
       } on ApiException catch (e) {
         if (!e.isNetwork) {
@@ -41,7 +55,7 @@ class AuthController extends GetxController {
           return seen ? Routes.login : Routes.onboarding;
         }
         // Offline start: trust the stored session; screens show their own errors.
-        status.value = AuthStatus.signedIn;
+        _signedIn();
         return Routes.home;
       }
     }
@@ -80,7 +94,7 @@ class AuthController extends GetxController {
     busy.value = true;
     try {
       await f();
-      status.value = AuthStatus.signedIn;
+      _signedIn();
       return true;
     } on ApiException catch (e) {
       error.value = e.message;
@@ -96,7 +110,7 @@ class AuthController extends GetxController {
   Future<void> logout() async {
     await repo.logout();
     user.value = null;
-    status.value = AuthStatus.signedOut;
+    _signedOut();
     Get.offAllNamed(Routes.login);
   }
 
@@ -105,7 +119,7 @@ class AuthController extends GetxController {
     try {
       await repo.deleteAccount();
       user.value = null;
-      status.value = AuthStatus.signedOut;
+      _signedOut();
       Get.offAllNamed(Routes.login);
       return true;
     } on ApiException catch (e) {
@@ -120,7 +134,7 @@ class AuthController extends GetxController {
   void onSessionExpired() {
     if (status.value != AuthStatus.signedIn) return;
     user.value = null;
-    status.value = AuthStatus.signedOut;
+    _signedOut();
     Get.offAllNamed(Routes.login);
     Get.snackbar('Signed out', 'Your session expired. Please sign in again.');
   }

@@ -7,6 +7,9 @@ import '../../core/validators.dart';
 import '../../widgets/common.dart';
 import '../auth/auth_controller.dart';
 import 'profile_controller.dart';
+import '../../notifications/local_notification_scheduler.dart';
+import '../../notifications/notification_service.dart';
+import '../../notifications/notification_settings.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -55,6 +58,13 @@ class ProfilePage extends StatelessWidget {
         const SizedBox(height: TrimSpace.s4),
         _Tile(Icons.badge_outlined, 'Edit name', () => _editName(context, c, auth)),
         _Tile(Icons.lock_outline, 'Change password', () => _changePassword(context, c)),
+        _Tile(Icons.notifications_outlined, 'Notifications', () {
+          final sch = Get.find<LocalNotificationScheduler>();
+          Get.to(() => NotificationSettingsPage(
+              c: Get.put(NotificationSettingsController(
+                  Get.find<NotificationService>(), sch,
+                  sendTest: sch.showTest))))?.then((_) => Get.delete<NotificationSettingsController>());
+        }),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: TrimSpace.s2),
           child: Obx(() => SegmentedButton<ThemeMode>(

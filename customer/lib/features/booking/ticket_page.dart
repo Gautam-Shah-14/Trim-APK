@@ -10,6 +10,7 @@ import '../../data/models.dart';
 import '../../data/repositories.dart';
 import '../../widgets/common.dart';
 import 'bookings_controller.dart';
+import 'bookings_page.dart' show ReviewSheet;
 
 /// Booking ticket: big QR, brightness boosted while visible.
 class TicketPage extends StatefulWidget {
@@ -19,7 +20,12 @@ class TicketPage extends StatefulWidget {
 }
 
 class _TicketPageState extends State<TicketPage> {
-  late Booking booking = Get.arguments as Booking;
+  // Arguments: a Booking, or a booking id from a notification deep link.
+  Booking? _b = Get.arguments is Booking ? Get.arguments as Booking : null;
+  final String _id =
+      Get.arguments is Booking ? (Get.arguments as Booking).id : '${Get.arguments}';
+  Booking get booking => _b!;
+  set booking(Booking v) => _b = v;
   String? error;
   bool loading = false;
   bool _boosted = false;
@@ -28,7 +34,7 @@ class _TicketPageState extends State<TicketPage> {
   void initState() {
     super.initState();
     _boost();
-    if (booking.qrToken == null) _refresh();
+    if (_b == null || booking.qrToken == null) _refresh();
   }
 
   Future<void> _boost() async {
@@ -54,7 +60,7 @@ class _TicketPageState extends State<TicketPage> {
       error = null;
     });
     try {
-      final b = await Get.find<BookingRepository>().get(booking.id);
+      final b = await Get.find<BookingRepository>().get(_id);
       if (mounted) setState(() => booking = b);
     } on ApiException catch (e) {
       if (mounted) setState(() => error = e.message);
@@ -94,10 +100,40 @@ class _TicketPageState extends State<TicketPage> {
     }
   }
 
+  Future<void> _review() async {
+    final res = await showModalBottomSheet<(int, String)>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => ReviewSheet(salonName: booking.salonName ?? 'the salon'),
+    );
+    if (res == null) return;
+    String? err;
+    if (Get.isRegistered<BookingsController>()) {
+      err = await Get.find<BookingsController>().submitReview(booking, res.$1, res.$2);
+    } else {
+      try {
+        await Get.find<BookingRepository>().review(booking.id, res.$1, res.$2);
+      } on ApiException catch (e) {
+        err = e.message;
+      }
+    }
+    if (err == null && mounted) setState(() => booking = booking.copyWith(reviewed: true));
+    toast(err ?? 'Thanks for your review!', error: err != null);
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final p = context.pal;
+    if (_b == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Your booking')),
+        body: error != null
+            ? ErrorState(message: error!, onRetry: _refresh)
+            : const Center(child: CircularProgressIndicator()),
+      );
+    }
     final b = booking;
     final showQr = b.qrToken != null && (b.status == BookingStatus.confirmed || b.status == BookingStatus.checkedIn);
     return Scaffold(
@@ -168,6 +204,9 @@ class _TicketPageState extends State<TicketPage> {
           ),
         ),
         const SizedBox(height: TrimSpace.s4),
+        if (b.status == BookingStatus.completed && !b.reviewed)
+          FilledButton.icon(
+              onPressed: _review, icon: const Icon(Icons.rate_review_outlined), label: const Text('Rate visit')),
         if (b.canCancel(DateTime.now()))
           OutlinedButton.icon(
               onPressed: _cancel, icon: const Icon(Icons.event_busy), label: const Text('Cancel booking'))

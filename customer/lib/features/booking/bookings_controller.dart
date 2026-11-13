@@ -17,6 +17,9 @@ class BookingsController extends GetxController {
   final error = RxnString();
   final busyId = RxnString();
 
+  /// Called after every change to [all] (load, confirm, cancel, review).
+  void Function(List<Booking>)? onChanged;
+
   List<Booking> get upcoming => all
       .where((b) => b.isUpcoming)
       .toList()
@@ -44,6 +47,7 @@ class BookingsController extends GetxController {
       final p = await repo.list();
       all.assignAll(p.items);
       state.value = p.items.isEmpty ? ViewState.empty : ViewState.ready;
+      onChanged?.call(all.toList());
     } on ApiException catch (e) {
       error.value = e.message;
       state.value = ViewState.error;
@@ -82,6 +86,7 @@ class BookingsController extends GetxController {
     final i = all.indexWhere((x) => x.id == c.id);
     if (i >= 0) all[i] = c;
     all.refresh();
+    onChanged?.call(all.toList());
   }
 
   /// Adds/updates a booking confirmed elsewhere (booking flow).
@@ -93,5 +98,6 @@ class BookingsController extends GetxController {
       all.insert(0, b);
     }
     state.value = ViewState.ready;
+    onChanged?.call(all.toList());
   }
 }

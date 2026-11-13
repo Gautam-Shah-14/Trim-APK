@@ -271,8 +271,12 @@ class Booking {
   final int version;
   final DateTime? createdAt;
 
+  /// Salon IANA time zone when the API includes it (not in the current contract).
+  final String? timezone;
+
   const Booking({
     this.createdAt,
+    this.timezone,
     required this.id,
     required this.salonId,
     this.salonName,
@@ -311,6 +315,7 @@ class Booking {
         reviewed: j['hasReview'] == true || j['reviewed'] == true,
         version: _int(j['version']),
         createdAt: _dt(j['createdAt']),
+        timezone: j['timezone'] as String?,
       );
 
   Booking copyWith({BookingStatus? status, String? qrToken, bool? reviewed}) => Booking(
@@ -330,6 +335,7 @@ class Booking {
         reviewed: reviewed ?? this.reviewed,
         version: version,
         createdAt: createdAt,
+        timezone: timezone,
       );
 
   bool get isUpcoming =>

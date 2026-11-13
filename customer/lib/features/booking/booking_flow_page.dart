@@ -11,6 +11,9 @@ import '../../data/models.dart';
 import '../../widgets/common.dart';
 import 'booking_flow_controller.dart';
 import 'bookings_controller.dart';
+import '../../notifications/local_notification_scheduler.dart' show NotificationPermission;
+import '../../notifications/notification_settings.dart' show maybeAskForNotifications;
+import '../../services/services.dart' show KeyValueStore;
 
 class BookingFlowPage extends StatelessWidget {
   const BookingFlowPage({super.key});
@@ -488,6 +491,12 @@ class _ReviewStep extends StatelessWidget {
                             final ok = await c.confirm();
                             if (ok && Get.isRegistered<BookingsController>()) {
                               Get.find<BookingsController>().upsert(c.booking.value!);
+                            }
+                            if (ok &&
+                                context.mounted &&
+                                Get.isRegistered<NotificationPermission>()) {
+                              await maybeAskForNotifications(context,
+                                  Get.find<KeyValueStore>(), Get.find<NotificationPermission>());
                             }
                           }
                         : null,

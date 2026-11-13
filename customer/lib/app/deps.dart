@@ -13,6 +13,10 @@ import '../features/profile/profile_controller.dart';
 import '../features/studio/style_studio_controller.dart';
 import '../services/services.dart';
 import 'config.dart';
+import '../notifications/background_sync.dart';
+import '../notifications/local_notification_scheduler.dart';
+import '../notifications/notification_reconciler.dart';
+import '../notifications/notification_service.dart';
 
 /// Wires repositories (remote or mock), services and app-wide controllers.
 class Deps {
@@ -59,7 +63,17 @@ class Deps {
       );
     }
     Get.put<AuthRepository>(auth, permanent: true);
-    Get.put(AuthController(auth, store), permanent: true);
+    final scheduler = Get.put(LocalNotificationScheduler(), permanent: true);
+    Get.put<NotificationPermission>(scheduler, permanent: true);
+    final notifications = Get.put(
+        NotificationService(bookings: Get.find<BookingRepository>(), store: store, scheduler: scheduler),
+        permanent: true);
+    final authCtl = Get.put(AuthController(auth, store), permanent: true);
+    authCtl.onSignedIn = BackgroundSync.register;
+    authCtl.onSignedOut = () async {
+      await notifications.clearAll();
+      await BackgroundSync.cancel();
+    };
     final theme = Get.put(ThemeController(store), permanent: true);
     await theme.load();
   }
@@ -70,7 +84,11 @@ class Deps {
       Get.put(HomeController(Get.find<DiscoverRepository>(), Get.find<LocationService>()));
     }
     if (!Get.isRegistered<BookingsController>()) {
-      Get.put(BookingsController(Get.find<BookingRepository>()));
+      final notifications = Get.find<NotificationService>();
+      Get.put(BookingsController(Get.find<BookingRepository>()))
+        // Any booking change (load, confirm, cancel, review) reconciles notifications.
+        .onChanged = (list) => notifications.reconcileWith(list).catchError((_) =>
+            const ReconcileResult(<int>[], <int>[]));
     }
     if (!Get.isRegistered<StyleStudioController>()) {
       Get.put(StyleStudioController(

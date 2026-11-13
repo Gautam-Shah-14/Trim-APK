@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../app/deps.dart';
+import '../../notifications/notification_router.dart';
+import '../booking/bookings_controller.dart';
 import '../booking/bookings_page.dart';
 import '../profile/profile_page.dart';
 import '../studio/studio_page.dart';
@@ -24,6 +26,20 @@ class _ShellPageState extends State<ShellPage> {
     super.initState();
     Deps.initShell();
     ShellPage.tab.value = 0;
+    _life = AppLifecycleListener(onResume: () {
+      // Reloading bookings also reconciles local notifications.
+      Get.find<BookingsController>().load(silent: true);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => NotificationRouter.consumePending());
+  }
+
+  AppLifecycleListener? _life;
+
+  @override
+  void dispose() {
+    _life?.dispose();
+    NotificationRouter.shellReady = false;
+    super.dispose();
   }
 
   @override
