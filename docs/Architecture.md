@@ -44,6 +44,28 @@ services/ (location, photos, gallery, ML Kit, url)      studio/face_shape.dart (
 Privacy Policy, Terms of Use and Cookies Notice are TokenBurners pages, linked from one constant block in `lib/app/config.dart` (`AppConfig.privacyUrl/termsUrl/cookiesUrl`) and opened in the external browser from Sign-up, Profile > Legal and About. Short Trim notices (AI suggestion, payments, review guidelines, refund) open from `WEBSITE_URL/legal/<slug>`. The in-app face-photo privacy copy stays. About says only "A TokenBurners product"; no individual or legal-form wording appears.
 - Launcher icon from `brand-kit/app-icon` (adaptive foreground/background/monochrome via flutter_launcher_icons).
 
+### Local notifications (no Firebase/FCM, no push server)
+```
+BookingsController.onChanged / background WorkManager task (GET /bookings)
+   -> NotificationService (prefs + promo history in shared_preferences)
+   -> NotificationPlanner.plan(...)   pure Dart, injected clock + salon zone
+   -> NotificationReconciler          cancel stale ids, schedule new/changed (fingerprint), idempotent
+   -> LocalNotificationScheduler      flutter_local_notifications + timezone, inexactAllowWhileIdle
+```
+- **Rules** (`lib/notifications/notification_planner.dart`): morning-of at 08:00 salon time when the booking starts at or after 10:30; 2 hours before start; review prompt 2 h after the end of a completed, unreviewed visit; "Time for a fresh trim?" 28 days after the last completed visit plus one follow-up 7 days later, only 09:00-20:00, never with an upcoming confirmed booking, at most 1 per 7 days and 3 per 30 days (history = promo times that have passed). Past times are skipped; cancelled/no-show/expired/held bookings produce nothing.
+- **Ids** are FNV-1a of `bookingId|kind`, so a reschedule replaces the same notifications and running the reconcile twice changes nothing.
+- **Triggers**: every change to the bookings list (load on app open and on resume, confirm, cancel, review), prefs change, and a WorkManager periodic task (15 min, network required) that calls `GET /bookings` with the stored session. Logout and account deletion cancel everything and the background task.
+- **Prefs**: `bookingReminders` (morning, 2 h and review prompts) and `offers` (nudges), both default on, stored locally.
+- **Permission**: POST_NOTIFICATIONS is requested only after the first confirmed booking, behind a short rationale sheet, once. If denied, Profile > Notifications shows a quiet hint with an Allow button.
+- **Template**: channels "Booking reminders" (high) and "Offers and suggestions" (default); small icon `ic_stat_trim` (white brand-kit pin, mdpi-xxxhdpi), accent #FFB808, large icon = colour pin, BigTextStyle, sub-text "Trim", one action button (View ticket / Rate visit / Book now). Payloads `ticket:<id>`, `review:<id>`, `book` open the ticket page (which has "Rate visit" for completed visits) or Explore, also from a cold start (launch details are kept until the signed-in shell is visible).
+- **Android manifest**: POST_NOTIFICATIONS (Android 13+ runtime permission) and RECEIVE_BOOT_COMPLETED (the plugin's boot receiver re-creates scheduled reminders after a reboot). VIBRATE, FOREGROUND_SERVICE and FOREGROUND_SERVICE_SHORT_SERVICE that the plugins would merge in are removed with `tools:node="remove"` (no vibration patterns, no long-running workers). WorkManager itself still merges WAKE_LOCK and ACCESS_NETWORK_STATE (needed for its scheduling and the network constraint). No SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM: delivery may drift a few minutes. Core library desugaring is enabled and compileSdk is 37 (both required by flutter_local_notifications 23 / androidx.core 1.19; AGP 9.1 warns that 36 is its recommended maximum, the build succeeds). targetSdk and minSdk are unchanged.
+
+### Decisions (notifications)
+- Bookings carry no time zone in the current API, so the salon zone defaults to Asia/Kolkata (a booking `timezone` field is used if the API ever adds one). The planner uses fixed offsets; Indian time has no DST.
+- Review prompts follow the "Booking reminders" toggle and channel; only the nudges are "offers".
+- A review prompt or nudge whose time has already passed is not sent late.
+- The 2-hour copy says "Tap to open your ticket." instead of "...and directions": the app has no directions screen yet.
+- "Rate visit" opens the ticket page (with a Rate visit button) rather than a separate review screen.
 
 ## Salon app
 

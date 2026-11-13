@@ -5,6 +5,11 @@ All notable changes, Keep a Changelog format.
 ## Customer app
 
 ### Unreleased
+#### Added (notifications)
+- Local notifications without Firebase: morning-of and 2-hours-before reminders, review prompt after a completed visit, "Time for a fresh trim?" nudge with follow-up, quiet hours and frequency caps. Pure-Dart planner with stable ids, idempotent reconcile, WorkManager 15-minute background sync, logout clears all.
+- Trim notification template: two channels, white pin status-bar icon, amber accent, action buttons that deep-link to the ticket or Explore (also from a cold start).
+- Profile > Notifications (booking reminders / offers toggles, permission status, debug test button); permission requested after the first confirmed booking behind a rationale sheet.
+- Android: POST_NOTIFICATIONS and RECEIVE_BOOT_COMPLETED; plugin-merged VIBRATE / FOREGROUND_SERVICE* removed; core library desugaring enabled; compileSdk raised to 37 (flutter_local_notifications 23 / androidx.core 1.19 require it; targetSdk and minSdk unchanged).
 #### Changed
 - Reconciled with `Trim-BE/openapi.yaml`: register returns tokens, `/me` is `{user, memberships}`, salon list fields (`ratingAvg`, `ratingCount`, `startingPricePaise`), booking `hasReview`, cancel sends a body, hairstyles use `serviceTemplateIds`, "Book this style" filters with `templateId`.
 - Legal screen, sign-up consent text and About link directly to the TokenBurners Privacy Policy, Terms of Use and Cookies Notice (single config constant, external browser). Removed any individual's name and legal-form wording; About says "A TokenBurners product".

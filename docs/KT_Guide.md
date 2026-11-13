@@ -24,6 +24,8 @@ flutter analyze && flutter test
 4. Register the route; write a controller test against the mock repo (see `test/controllers_test.dart`).
 
 ### Gotchas
+- Notifications: change WHEN/WHAT in `lib/notifications/notification_planner.dart` (pure Dart, tested in `test/notification_planner_test.dart` with an injected clock). The plugin adapter (`local_notification_scheduler.dart`) and WorkManager (`background_sync.dart`) cannot run in `flutter test`; verify on a device (`qa/MANUAL_DEVICE_TEST.md` section 13, `adb shell dumpsys alarm`). Keep notification ids derived from `bookingId|kind`.
+- Notification icons `ic_stat_trim` / `ic_large_trim` are referenced by name from Dart and kept in release builds by `res/raw/keep.xml`. Regenerate the status-bar icon from `brand-kit/logo/pin-mono-black-512.png` (white on transparent, 24/36/48/72/96 px).
 - Rate limits: GETs auto-retry on 429 (bounded); writes do not. Do not add periodic availability polling (spec 11.11: not faster than every 10 s, prefer refresh on focus).
 - Legal URLs live only in `lib/app/config.dart`.
 - Never put secrets in the app; only the `--dart-define` values listed in `.env.example`.
