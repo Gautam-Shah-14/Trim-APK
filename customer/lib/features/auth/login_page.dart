@@ -37,7 +37,11 @@ class _LoginPageState extends State<LoginPage> {
     if (!_form.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     if (await auth.login(_id.text, _pw.text)) {
-      Get.offAllNamed(Routes.home);
+      if (auth.pendingMfaToken != null) {
+        Get.offAllNamed(Routes.mfaChallenge);
+      } else {
+        Get.offAllNamed(Routes.home);
+      }
     }
   }
 

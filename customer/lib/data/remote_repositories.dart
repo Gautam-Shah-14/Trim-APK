@@ -30,26 +30,34 @@ class RemoteAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<UserProfile> login(String identifier, String password) async =>
-      _storeAuth(await api.post('/auth/login', auth: false, body: {
-        'identifier': identifier,
-        'password': password,
-        'deviceLabel': 'Trim customer app',
-        'client': 'customer_app',
-      }));
+  Future<LoginResult> login(String identifier, String password) async {
+    final data = _map(await api.post('/auth/login', auth: false, body: {
+      'identifier': identifier,
+      'password': password,
+      'deviceLabel': 'Trim customer app',
+      'client': 'customer_app',
+    }));
+    if (data['mfaRequired'] == true) {
+      return LoginResult(mfaRequired: true, mfaToken: '${data['mfaToken']}');
+    }
+    final user = await _storeAuth(data);
+    return LoginResult(user: user);
+  }
 
   @override
   Future<UserProfile> register(
       {required String fullName,
       String? phone,
       String? email,
-      required String password}) async {
+      required String password,
+      String? emailVerificationToken}) async {
     // 201 returns the same AuthResult as login (tokens + user).
     return _storeAuth(await api.post('/auth/register', auth: false, body: {
       'fullName': fullName,
       'phone': ?((phone?.isNotEmpty ?? false) ? phone : null),
       'email': ?((email?.isNotEmpty ?? false) ? email : null),
       'password': password,
+      'emailVerificationToken': ?emailVerificationToken,
       'deviceLabel': 'Trim customer app',
       'client': 'customer_app',
     }));
@@ -98,6 +106,53 @@ class RemoteAuthRepository implements AuthRepository {
   Future<void> deleteAccount() async {
     await api.delete('/me');
     await api.tokens.clear();
+  }
+
+  // --- Email OTP ---
+  @override
+  Future<void> sendOtp(String email) async {
+    await api.post('/auth/send-otp', auth: false, body: {'email': email});
+  }
+
+  @override
+  Future<String> verifyOtp(String email, String code) async {
+    final data = _map(await api.post('/auth/verify-otp', auth: false, body: {
+      'email': email,
+      'code': code,
+    }));
+    return '${data['emailVerificationToken']}';
+  }
+
+  // --- MFA challenge (login) ---
+  @override
+  Future<UserProfile> mfaChallenge(String mfaToken, {String? code, String? backupCode}) async {
+    return _storeAuth(await api.post('/auth/mfa/challenge', auth: false, body: {
+      'mfaToken': mfaToken,
+      'code': ?code,
+      'backupCode': ?backupCode,
+    }));
+  }
+
+  // --- MFA setup (profile) ---
+  @override
+  Future<MfaSetup> mfaSetup() async {
+    final data = _map(await api.get('/auth/mfa/setup'));
+    return MfaSetup(
+      secret: '${data['secret']}',
+      otpAuthUrl: '${data['otpAuthUrl']}',
+      qrDataUrl: '${data['qrDataUrl']}',
+    );
+  }
+
+  @override
+  Future<List<String>> mfaVerifySetup(String code) async {
+    final data = _map(await api.post('/auth/mfa/verify-setup', body: {'code': code}));
+    return (data['backupCodes'] as List).map((e) => '$e').toList();
+  }
+
+  @override
+  Future<void> mfaDisable(String code) async {
+    await api.post('/auth/mfa/disable', body: {'code': code});
   }
 }
 

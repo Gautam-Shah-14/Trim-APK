@@ -5,18 +5,50 @@ import 'models.dart';
 /// Repository contracts. Controllers only depend on these; the concrete
 /// implementation is either remote (Dio) or mock (fixtures), chosen at startup.
 
+/// Login may return a normal [UserProfile] or an MFA challenge.
+class LoginResult {
+  final UserProfile? user;
+  final bool mfaRequired;
+  final String? mfaToken;
+  const LoginResult({this.user, this.mfaRequired = false, this.mfaToken});
+}
+
+/// Setup data returned by /auth/mfa/setup.
+class MfaSetup {
+  final String secret;
+  final String otpAuthUrl;
+  final String qrDataUrl;
+  const MfaSetup({required this.secret, required this.otpAuthUrl, required this.qrDataUrl});
+}
+
 abstract class AuthRepository {
   /// True when a refresh token is stored.
   Future<bool> hasSession();
-  Future<UserProfile> login(String identifier, String password);
+  Future<LoginResult> login(String identifier, String password);
   Future<UserProfile> register(
-      {required String fullName, String? phone, String? email, required String password});
+      {required String fullName,
+      String? phone,
+      String? email,
+      required String password,
+      String? emailVerificationToken});
   Future<UserProfile> me();
   Future<UserProfile> updateProfile({String? fullName, String? avatarMediaId});
   Future<String> uploadAvatar(Uint8List bytes, String mime);
   Future<void> changePassword(String current, String next);
   Future<void> logout();
   Future<void> deleteAccount();
+
+  // --- Email OTP ---
+  Future<void> sendOtp(String email);
+  Future<String> verifyOtp(String email, String code);
+
+  // --- MFA challenge (login) ---
+  Future<UserProfile> mfaChallenge(String mfaToken, {String? code, String? backupCode});
+
+  // --- MFA setup (profile) ---
+  Future<MfaSetup> mfaSetup();
+  Future<List<String>> mfaVerifySetup(String code);
+  Future<void> mfaDisable(String code);
 }
 
 abstract class DiscoverRepository {

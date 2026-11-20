@@ -42,10 +42,24 @@ class _SignupPageState extends State<SignupPage> {
     auth.fieldErrors.clear();
     if (!_form.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
-    if (await auth.register(_name.text, _id.text, _pw.text)) {
-      Get.offAllNamed(Routes.home);
+
+    final id = _id.text.trim();
+    final isEmail = Validators.looksLikeEmail(id);
+
+    if (isEmail) {
+      // Email entered: go through OTP verification first.
+      Get.toNamed(Routes.emailOtp, arguments: {
+        'email': id,
+        'fullName': _name.text,
+        'password': _pw.text,
+      });
     } else {
-      _form.currentState!.validate();
+      // Phone-only signup: register directly (no email verification needed).
+      if (await auth.register(_name.text, id, _pw.text)) {
+        Get.offAllNamed(Routes.home);
+      } else {
+        _form.currentState!.validate();
+      }
     }
   }
 

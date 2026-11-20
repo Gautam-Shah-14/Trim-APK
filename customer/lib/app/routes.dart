@@ -2,7 +2,9 @@ import 'package:get/get.dart';
 
 import '../data/models.dart';
 import '../data/repositories.dart';
+import '../features/auth/email_otp_page.dart';
 import '../features/auth/login_page.dart';
+import '../features/auth/mfa_challenge_page.dart';
 import '../features/auth/signup_page.dart';
 import '../features/booking/booking_flow_controller.dart';
 import '../features/booking/booking_flow_page.dart';
@@ -27,6 +29,8 @@ class Routes {
   static const styleDetail = '/style';
   static const about = '/about';
   static const legal = '/legal';
+  static const emailOtp = '/email-otp';
+  static const mfaChallenge = '/mfa-challenge';
 }
 
 class BookArgs {
@@ -67,5 +71,7 @@ class AppPages {
     GetPage(name: Routes.styleDetail, page: () => const StyleDetailPage()),
     GetPage(name: Routes.about, page: () => const AboutPage()),
     GetPage(name: Routes.legal, page: () => const LegalPage()),
+    GetPage(name: Routes.emailOtp, page: () => const EmailOtpPage()),
+    GetPage(name: Routes.mfaChallenge, page: () => const MfaChallengePage()),
   ];
 }

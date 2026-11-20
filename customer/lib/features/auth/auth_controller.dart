@@ -70,14 +70,31 @@ class AuthController extends GetxController {
     fieldErrors.clear();
   }
 
+  /// Pending MFA token when login requires a second factor.
+  String? pendingMfaToken;
+
   Future<bool> login(String identifier, String password) => _run(() async {
         final id = Validators.looksLikeEmail(identifier.trim())
             ? identifier.trim()
             : (Validators.normalizePhone(identifier) ?? identifier.trim());
-        user.value = await repo.login(id, password);
+        final result = await repo.login(id, password);
+        if (result.mfaRequired) {
+          pendingMfaToken = result.mfaToken;
+          // Caller checks pendingMfaToken to navigate to MFA screen.
+          return;
+        }
+        user.value = result.user;
       });
 
-  Future<bool> register(String fullName, String identifier, String password) =>
+  /// Complete MFA challenge after login.
+  Future<bool> completeMfa({String? code, String? backupCode}) => _run(() async {
+        final token = pendingMfaToken!;
+        user.value = await repo.mfaChallenge(token, code: code, backupCode: backupCode);
+        pendingMfaToken = null;
+      });
+
+  Future<bool> register(String fullName, String identifier, String password,
+          {String? emailVerificationToken}) =>
       _run(() async {
         final id = identifier.trim();
         final isEmail = Validators.looksLikeEmail(id);
@@ -86,6 +103,7 @@ class AuthController extends GetxController {
           email: isEmail ? id : null,
           phone: isEmail ? null : Validators.normalizePhone(id),
           password: password,
+          emailVerificationToken: emailVerificationToken,
         );
       });
 
@@ -94,7 +112,8 @@ class AuthController extends GetxController {
     busy.value = true;
     try {
       await f();
-      _signedIn();
+      // MFA login sets pendingMfaToken without signing in yet.
+      if (pendingMfaToken == null) _signedIn();
       return true;
     } on ApiException catch (e) {
       error.value = e.message;

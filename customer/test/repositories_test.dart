@@ -29,8 +29,8 @@ void main() {
             }
           }));
       final repo = RemoteAuthRepository(clientWith(ad, tokens: tokens));
-      final u = await repo.login('+919999900000', 'Passw0rd1');
-      expect(u.fullName, 'Asha');
+      final result = await repo.login('+919999900000', 'Passw0rd1');
+      expect(result.user!.fullName, 'Asha');
       expect(tokens.access, 'acc');
       expect(tokens.refresh, 'ref');
       final req = ad.requests.single;

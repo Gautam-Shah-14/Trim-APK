@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../core/validators.dart';
 import '../../widgets/common.dart';
 import '../auth/auth_controller.dart';
+import 'mfa_setup_page.dart';
 import 'profile_controller.dart';
 import '../../notifications/local_notification_scheduler.dart';
 import '../../notifications/notification_service.dart';
@@ -58,6 +59,8 @@ class ProfilePage extends StatelessWidget {
         const SizedBox(height: TrimSpace.s4),
         _Tile(Icons.badge_outlined, 'Edit name', () => _editName(context, c, auth)),
         _Tile(Icons.lock_outline, 'Change password', () => _changePassword(context, c)),
+        const SectionHeader('Security'),
+        _Tile(Icons.security_outlined, 'Two-factor authentication', () => _mfa(context)),
         _Tile(Icons.notifications_outlined, 'Notifications', () {
           final sch = Get.find<LocalNotificationScheduler>();
           Get.to(() => NotificationSettingsPage(
@@ -178,6 +181,45 @@ class ProfilePage extends StatelessWidget {
     );
     cur.dispose();
     nw.dispose();
+  }
+
+  Future<void> _mfa(BuildContext context) async {
+    // Check if MFA is currently enabled by trying setup (which works regardless).
+    // For simplicity, show a bottom sheet with enable/disable options.
+    final result = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(TrimSpace.s4),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('Two-factor authentication',
+                style: Theme.of(ctx).textTheme.titleMedium),
+            const SizedBox(height: TrimSpace.s3),
+            Text('Add extra security to your account with an authenticator app.',
+                style: Theme.of(ctx).textTheme.bodyMedium),
+            const SizedBox(height: TrimSpace.s4),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, 'enable'),
+              child: const Text('Set up two-factor auth'),
+            ),
+            const SizedBox(height: TrimSpace.s2),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, 'disable'),
+              child: const Text('Disable two-factor auth'),
+            ),
+          ]),
+        ),
+      ),
+    );
+    if (!context.mounted || result == null) return;
+    if (result == 'enable') {
+      final done = await Get.to<bool>(() => const MfaSetupPage());
+      if (done == true) toast('Two-factor authentication enabled');
+    } else if (result == 'disable') {
+      final done = await showDialog<bool>(
+          context: context, builder: (_) => const MfaDisableDialog());
+      if (done == true) toast('Two-factor authentication disabled');
+    }
   }
 
   Future<void> _delete(BuildContext context, AuthController auth) async {

@@ -160,22 +160,31 @@ class MockBackend {
 
 class MockAuthRepository implements AuthRepository {
   final MockBackend be;
+  bool mfaEnabled = false;
   MockAuthRepository(this.be);
 
   @override
   Future<bool> hasSession() async => be.signedIn;
   @override
-  Future<UserProfile> login(String identifier, String password) async {
+  Future<LoginResult> login(String identifier, String password) async {
     await be.delay();
     if (password == 'wrong') {
       throw const ApiException('UNAUTHENTICATED', 'Incorrect phone/email or password.', status: 401);
     }
+    if (mfaEnabled) {
+      return const LoginResult(mfaRequired: true, mfaToken: 'mock.mfa-token');
+    }
     be.signedIn = true;
-    return be.user;
+    return LoginResult(user: be.user);
   }
 
   @override
-  Future<UserProfile> register({required String fullName, String? phone, String? email, required String password}) async {
+  Future<UserProfile> register(
+      {required String fullName,
+      String? phone,
+      String? email,
+      required String password,
+      String? emailVerificationToken}) async {
     await be.delay();
     be.user = UserProfile(id: 'u1', fullName: fullName, phone: phone, email: email);
     be.signedIn = true;
@@ -205,6 +214,64 @@ class MockAuthRepository implements AuthRepository {
   Future<void> logout() async => be.signedIn = false;
   @override
   Future<void> deleteAccount() async => be.signedIn = false;
+
+  // --- Email OTP ---
+  @override
+  Future<void> sendOtp(String email) async {
+    await be.delay();
+  }
+
+  @override
+  Future<String> verifyOtp(String email, String code) async {
+    await be.delay();
+    if (code != '123456') {
+      throw const ApiException('VALIDATION_FAILED', 'Invalid verification code.', status: 422);
+    }
+    return 'mock.email-verification-token';
+  }
+
+  // --- MFA challenge (login) ---
+  @override
+  Future<UserProfile> mfaChallenge(String mfaToken, {String? code, String? backupCode}) async {
+    await be.delay();
+    if (mfaToken.startsWith('mock.')) {
+      if (code == '123456' || backupCode == 'ABCD1234') {
+        be.signedIn = true;
+        return be.user;
+      }
+    }
+    throw const ApiException('UNAUTHENTICATED', 'Invalid code.', status: 401);
+  }
+
+  // --- MFA setup (profile) ---
+  @override
+  Future<MfaSetup> mfaSetup() async {
+    await be.delay();
+    return const MfaSetup(
+      secret: 'JBSWY3DPEHPK3PXP',
+      otpAuthUrl: 'otpauth://totp/Trim:demo@trim.app?secret=JBSWY3DPEHPK3PXP&issuer=Trim',
+      qrDataUrl: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    );
+  }
+
+  @override
+  Future<List<String>> mfaVerifySetup(String code) async {
+    await be.delay();
+    if (code != '123456') {
+      throw const ApiException('VALIDATION_FAILED', 'Invalid code.', status: 422);
+    }
+    mfaEnabled = true;
+    return const ['ABCD1234', 'EFGH5678', 'IJKL9012', 'MNOP3456', 'QRST7890'];
+  }
+
+  @override
+  Future<void> mfaDisable(String code) async {
+    await be.delay();
+    if (code != '123456') {
+      throw const ApiException('VALIDATION_FAILED', 'Invalid code.', status: 422);
+    }
+    mfaEnabled = false;
+  }
 }
 
 class MockDiscoverRepository implements DiscoverRepository {

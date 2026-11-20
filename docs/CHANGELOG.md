@@ -5,6 +5,12 @@ All notable changes, Keep a Changelog format.
 ## Customer app
 
 ### Unreleased
+#### Added (auth hardening)
+- Email OTP verification flow during signup: sends a 6-digit code, verifies it, then registers with `emailVerificationToken`.
+- MFA challenge screen on login: 6-digit TOTP code or 8-character backup code entry when the server returns `mfaRequired`.
+- MFA setup and disable in Profile > Security: QR code display, manual secret, verify-setup with backup code reveal, disable with current TOTP code.
+- Repository contract additions: `sendOtp`, `verifyOtp`, `mfaChallenge`, `mfaSetup`, `mfaVerifySetup`, `mfaDisable`; mock implementations accept code "123456".
+- Play Store Data Safety documentation (`docs/play-store-data-safety.md`).
 #### Added (notifications)
 - Local notifications without Firebase: morning-of and 2-hours-before reminders, review prompt after a completed visit, "Time for a fresh trim?" nudge with follow-up, quiet hours and frequency caps. Pure-Dart planner with stable ids, idempotent reconcile, WorkManager 15-minute background sync, logout clears all.
 - Trim notification template: two channels, white pin status-bar icon, amber accent, action buttons that deep-link to the ticket or Explore (also from a cold start).
