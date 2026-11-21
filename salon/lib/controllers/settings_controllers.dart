@@ -214,6 +214,36 @@ class ReviewsController extends GetxController with Loadable {
   }
 }
 
+/// Read-only customer list derived from bookings/invoices (spec §6).
+class CustomersController extends GetxController with Loadable {
+  CustomersController(this.repo, this.session);
+  final TrimRepository repo;
+  final SessionController session;
+
+  final items = <Customer>[].obs;
+  final nextCursor = RxnString();
+
+  @override
+  bool get hasData => items.isNotEmpty;
+
+  Future<void> load() => runLoad(() async {
+        final p = await repo.customers(session.salonId);
+        items.assignAll(p.items);
+        nextCursor.value = p.nextCursor;
+      });
+
+  Future<void> loadMore() async {
+    if (nextCursor.value == null) return;
+    try {
+      final p = await repo.customers(session.salonId, cursor: nextCursor.value);
+      items.addAll(p.items);
+      nextCursor.value = p.nextCursor;
+    } catch (e) {
+      session.fail(e);
+    }
+  }
+}
+
 /// Basic analytics summary (counts + revenue; chart when a daily series exists).
 class AnalyticsController extends GetxController with Loadable {
   AnalyticsController(this.repo, this.session);

@@ -32,6 +32,7 @@ class Scope {
   static PaymentMethodsController payments() => _get(() => PaymentMethodsController(_r, _s));
   static ProfileController profile() => _get(() => ProfileController(_r, _s));
   static ReviewsController reviews() => _get(() => ReviewsController(_r, _s));
+  static CustomersController customers() => _get(() => CustomersController(_r, _s));
   static AnalyticsController analytics() => _get(() => AnalyticsController(_r, _s));
 
   static void reset() {

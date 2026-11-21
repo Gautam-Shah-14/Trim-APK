@@ -495,6 +495,31 @@ class Review {
       );
 }
 
+class Customer {
+  Customer({
+    required this.id,
+    required this.name,
+    this.phone,
+    this.email,
+    this.bookingCount = 0,
+    this.lastVisit,
+    this.totalSpentPaise = 0,
+  });
+  final String id, name;
+  final String? phone, email;
+  final int bookingCount, totalSpentPaise;
+  final DateTime? lastVisit;
+  factory Customer.fromJson(Map j) => Customer(
+        id: _s(j, 'id') ?? '',
+        name: _s(j, 'name') ?? _s(j, 'customerName') ?? '',
+        phone: _s(j, 'phone') ?? _s(j, 'customerPhone'),
+        email: _s(j, 'email'),
+        bookingCount: _i(j, 'bookingCount'),
+        lastVisit: j['lastVisit'] == null ? null : _dt(j, 'lastVisit'),
+        totalSpentPaise: _i(j, 'totalSpentPaise'),
+      );
+}
+
 class DayPoint {
   DayPoint(this.date, this.bookings, this.revenuePaise);
   final String date;

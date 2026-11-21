@@ -91,6 +91,9 @@ abstract class TrimRepository {
   Future<Page<Review>> reviews(String salonId, {String? cursor});
   Future<Review> replyReview(String salonId, String reviewId, String text);
 
+  // ---- customers ----
+  Future<Page<Customer>> customers(String salonId, {String? cursor, int limit = 50});
+
   // ---- analytics ----
   Future<AnalyticsSummary> analytics(String salonId, {required DateTime from, required DateTime to});
 }

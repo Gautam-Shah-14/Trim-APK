@@ -48,6 +48,7 @@ class MoreTab extends StatelessWidget {
         item(Icons.payments_outlined, 'Payment methods', 'Accepted methods, UPI id', () => const PaymentMethodsPage(), show: a.has(Perm.paymentsConfigure)),
         item(Icons.storefront_outlined, 'Salon profile', 'Name, logo, hours, closures', () => const ProfilePage()),
         item(Icons.star_outline, 'Reviews', 'Ratings and replies', () => const ReviewsPage(), show: a.has(Perm.reviewsReply)),
+        item(Icons.people_outline, 'Customers', 'Visit history and spending', () => const CustomersPage(), show: a.canViewCustomers),
         item(Icons.bar_chart, 'Analytics', 'Bookings and revenue summary', () => const AnalyticsPage(), show: a.canViewAnalytics),
         item(Icons.workspace_premium_outlined, 'Subscription', 'Plan status and limits', () => const SubscriptionPage()),
         item(Icons.settings_outlined, 'Account & settings', 'Password, sign out', () => const SettingsPage()),
@@ -877,6 +878,77 @@ class _ReviewsPageState extends State<ReviewsPage> {
           );
         }),
       ),
+    );
+  }
+}
+
+// ---------------- Customers ----------------
+class CustomersPage extends StatefulWidget {
+  const CustomersPage({super.key});
+  @override
+  State<CustomersPage> createState() => _CustomersPageState();
+}
+
+class _CustomersPageState extends State<CustomersPage> {
+  late final CustomersController c = Scope.customers()..load();
+  final _search = ''.obs;
+
+  List<Customer> get _filtered {
+    final q = _search.value.toLowerCase();
+    if (q.isEmpty) return c.items;
+    return c.items.where((e) => e.name.toLowerCase().contains(q) || (e.phone ?? '').contains(q)).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) => _scaffold(
+        'Customers',
+        LoadView(
+          c: c,
+          onRetry: c.load,
+          builder: () => Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: TextField(
+                decoration: const InputDecoration(hintText: 'Search by name or phone', prefixIcon: Icon(Icons.search), isDense: true),
+                onChanged: (v) => _search.value = v,
+              ),
+            ),
+            Expanded(
+              child: Obx(() {
+                final list = _filtered;
+                if (list.isEmpty) return const EmptyState(icon: Icons.people_outline, title: 'No customers yet');
+                return NotificationListener<ScrollNotification>(
+                  onNotification: (n) {
+                    if (n.metrics.pixels > n.metrics.maxScrollExtent - 200) c.loadMore();
+                    return false;
+                  },
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    itemCount: list.length,
+                    separatorBuilder: (_, __) => const Divider(height: 1, indent: 72),
+                    itemBuilder: (_, i) => _CustomerTile(list[i]),
+                  ),
+                );
+              }),
+            ),
+          ]),
+        ),
+      );
+}
+
+class _CustomerTile extends StatelessWidget {
+  const _CustomerTile(this.c);
+  final Customer c;
+  @override
+  Widget build(BuildContext context) {
+    final spent = formatPaise(c.totalSpentPaise);
+    final visits = '${c.bookingCount} visit${c.bookingCount == 1 ? '' : 's'}';
+    final lastStr = c.lastVisit != null ? fmtDate(c.lastVisit!) : null;
+    return ListTile(
+      leading: MediaAvatar(name: c.name),
+      title: Text(c.name, style: TrimText.title),
+      subtitle: Text([visits, 'spent $spent', if (lastStr != null) 'last $lastStr'].join(' · ')),
+      trailing: c.phone != null ? const Icon(Icons.phone_outlined, size: 20) : null,
     );
   }
 }

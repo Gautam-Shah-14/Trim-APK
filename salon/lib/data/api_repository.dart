@@ -339,6 +339,13 @@ class ApiRepository implements TrimRepository {
   Future<Review> replyReview(String id, String reviewId, String text) async =>
       Review.fromJson(_map((await api.post('${_salon(id)}/reviews/$reviewId/reply', body: {'replyText': text})).data));
 
+  // ---- customers ----
+  @override
+  Future<Page<Customer>> customers(String id, {String? cursor, int limit = 50}) async {
+    final e = await api.get('${_salon(id)}/customers', query: {'limit': limit, if (cursor != null) 'cursor': cursor});
+    return Page(_maps(e.data).map(Customer.fromJson).toList(), e.meta['nextCursor'] as String?);
+  }
+
   // ---- analytics ----
   @override
   Future<AnalyticsSummary> analytics(String id, {required DateTime from, required DateTime to}) async {

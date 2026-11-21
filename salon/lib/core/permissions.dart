@@ -86,4 +86,5 @@ class Access {
   bool get canEditSettings => canWrite(Perm.settingsEdit);
   bool get canConfigurePayments => canWrite(Perm.paymentsConfigure);
   bool get canReply => canWrite(Perm.reviewsReply);
+  bool get canViewCustomers => has(Perm.customersView);
 }

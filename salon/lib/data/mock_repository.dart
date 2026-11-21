@@ -563,6 +563,14 @@ class MockRepository implements TrimRepository {
     return _reviews[i];
   }
 
+  // ---- customers ----
+  @override
+  Future<Page<Customer>> customers(String salonId, {String? cursor, int limit = 50}) => _t(Page([
+        Customer(id: 'c1', name: 'Ravi Kumar', phone: '9876543210', bookingCount: 5, lastVisit: now.subtract(const Duration(days: 2)), totalSpentPaise: 350000),
+        Customer(id: 'c2', name: 'Priya Sharma', phone: '9876543211', email: 'priya@example.com', bookingCount: 12, lastVisit: now.subtract(const Duration(days: 7)), totalSpentPaise: 980000),
+        Customer(id: 'c3', name: 'Amit Patel', bookingCount: 1, lastVisit: now.subtract(const Duration(days: 30)), totalSpentPaise: 60000),
+      ], null));
+
   // ---- analytics ----
   @override
   Future<AnalyticsSummary> analytics(String salonId, {required DateTime from, required DateTime to}) => _t(AnalyticsSummary(

@@ -1,0 +1,48 @@
+# Repo-level ignores for the Trim-APK monorepo (customer/ and salon/ also have their own Flutter .gitignore)
+
+# Secrets and signing material — NEVER commit
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+**/android/key.properties
+**/android/app/*.jks
+**/android/app/*.keystore
+google-services.json
+GoogleService-Info.plist
+*.pem
+*.p12
+
+# Build artifacts (release APKs are distributed via the website, not git)
+*.apk
+*.aab
+*.ipa
+**/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/android/.gradle/
+**/android/local.properties
+**/android/captures/
+**/.pub-cache/
+**/.pub/
+
+# Generated files
+**/coverage/
+*.g.dart.orig
+
+# Editors / OS
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claude Code local state
+.claude/settings.local.json
+.claude/worktrees/
