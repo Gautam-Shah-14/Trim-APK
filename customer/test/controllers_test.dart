@@ -77,7 +77,7 @@ void main() {
     });
 
     test('register signs in with the entered name', () async {
-      expect(await auth.register('Asha Rao', 'asha@x.co', 'Passw0rd1'), isTrue);
+      expect(await auth.registerWithEmail(fullName: 'Asha Rao', email: 'asha@x.co', password: 'Passw0rd1'), isTrue);
       expect(auth.user.value?.fullName, 'Asha Rao');
     });
 

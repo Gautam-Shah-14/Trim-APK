@@ -34,6 +34,18 @@ class Validators {
     return null;
   }
 
+  static String? email(String? v) {
+    final s = v?.trim() ?? '';
+    if (s.isEmpty) return 'Enter your email address';
+    return _email.hasMatch(s) ? null : 'Enter a valid email address';
+  }
+
+  static String? phone(String? v) {
+    final s = v?.trim() ?? '';
+    if (s.isEmpty) return 'Enter your phone number';
+    return normalizePhone(s) == null ? 'Enter a valid 10-digit mobile number' : null;
+  }
+
   /// Phone number or email.
   static String? identifier(String? v) {
     final s = v?.trim() ?? '';

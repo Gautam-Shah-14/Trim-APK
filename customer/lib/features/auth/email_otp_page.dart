@@ -12,8 +12,8 @@ import '../../widgets/common.dart';
 import 'auth_controller.dart';
 
 /// OTP verification screen shown after signup when the user entered an email.
-/// Expects `Get.arguments` to be `Map<String, String>` with keys:
-/// `email`, `fullName`, `password`.
+/// Expects `Get.arguments` to be a `Map` with keys:
+/// `email`, `fullName`, `password`, and optional `phone`.
 class EmailOtpPage extends StatefulWidget {
   const EmailOtpPage({super.key});
   @override
@@ -24,6 +24,7 @@ class _EmailOtpPageState extends State<EmailOtpPage> {
   late final String email;
   late final String fullName;
   late final String password;
+  late final String? phone;
 
   final _controllers = List.generate(6, (_) => TextEditingController());
   final _focuses = List.generate(6, (_) => FocusNode());
@@ -38,10 +39,11 @@ class _EmailOtpPageState extends State<EmailOtpPage> {
   @override
   void initState() {
     super.initState();
-    final args = Get.arguments as Map<String, String>;
-    email = args['email']!;
-    fullName = args['fullName']!;
-    password = args['password']!;
+    final args = Get.arguments as Map<String, dynamic>;
+    email = args['email'] as String;
+    fullName = args['fullName'] as String;
+    password = args['password'] as String;
+    phone = args['phone'] as String?;
     _sendOtp();
   }
 
@@ -88,9 +90,9 @@ class _EmailOtpPageState extends State<EmailOtpPage> {
     });
     try {
       final token = await repo.verifyOtp(email, code);
-      // Now register with the email verification token.
-      if (await auth.register(fullName, email, password,
-          emailVerificationToken: token)) {
+      if (await auth.registerWithEmail(
+          fullName: fullName, email: email, password: password,
+          phone: phone, emailVerificationToken: token)) {
         Get.offAllNamed(Routes.home);
       } else {
         setState(() => _error = auth.error.value);

@@ -93,15 +93,18 @@ class AuthController extends GetxController {
         pendingMfaToken = null;
       });
 
-  Future<bool> register(String fullName, String identifier, String password,
-          {String? emailVerificationToken}) =>
+  Future<bool> registerWithEmail({
+    required String fullName,
+    required String email,
+    required String password,
+    String? phone,
+    String? emailVerificationToken,
+  }) =>
       _run(() async {
-        final id = identifier.trim();
-        final isEmail = Validators.looksLikeEmail(id);
         user.value = await repo.register(
           fullName: fullName.trim(),
-          email: isEmail ? id : null,
-          phone: isEmail ? null : Validators.normalizePhone(id),
+          email: email.trim(),
+          phone: phone,
           password: password,
           emailVerificationToken: emailVerificationToken,
         );

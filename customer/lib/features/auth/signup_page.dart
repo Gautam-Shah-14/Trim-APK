@@ -17,7 +17,8 @@ class SignupPage extends StatefulWidget {
 class _SignupPageState extends State<SignupPage> {
   final _form = GlobalKey<FormState>();
   final _name = TextEditingController();
-  final _id = TextEditingController();
+  final _email = TextEditingController();
+  final _phone = TextEditingController();
   final _pw = TextEditingController();
   final _pw2 = TextEditingController();
   bool _hide = true;
@@ -31,36 +32,27 @@ class _SignupPageState extends State<SignupPage> {
 
   @override
   void dispose() {
-    for (final c in [_name, _id, _pw, _pw2]) {
+    for (final c in [_name, _email, _phone, _pw, _pw2]) {
       c.dispose();
     }
     super.dispose();
   }
 
   Future<void> _submit() async {
-    // Clear stale server errors so validators can re-run.
     auth.fieldErrors.clear();
     if (!_form.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
 
-    final id = _id.text.trim();
-    final isEmail = Validators.looksLikeEmail(id);
+    final email = _email.text.trim();
+    final phone = _phone.text.trim();
 
-    if (isEmail) {
-      // Email entered: go through OTP verification first.
-      Get.toNamed(Routes.emailOtp, arguments: {
-        'email': id,
-        'fullName': _name.text,
-        'password': _pw.text,
-      });
-    } else {
-      // Phone-only signup: register directly (no email verification needed).
-      if (await auth.register(_name.text, id, _pw.text)) {
-        Get.offAllNamed(Routes.home);
-      } else {
-        _form.currentState!.validate();
-      }
-    }
+    // Email is required — always go through OTP verification.
+    Get.toNamed(Routes.emailOtp, arguments: {
+      'email': email,
+      'fullName': _name.text.trim(),
+      'password': _pw.text,
+      'phone': phone.isNotEmpty ? Validators.normalizePhone(phone) : null,
+    });
   }
 
   String? _server(String field) => auth.fieldErrors[field];
@@ -91,15 +83,30 @@ class _SignupPageState extends State<SignupPage> {
               ),
               const SizedBox(height: TrimSpace.s4),
               TextFormField(
-                controller: _id,
+                controller: _email,
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.email],
                 decoration: const InputDecoration(
-                    labelText: 'Phone number or email',
+                    labelText: 'Email address',
+                    helperText: 'We\'ll send a verification code to this email',
+                    prefixIcon: Icon(Icons.email_outlined)),
+                validator: (v) => Validators.email(v) ?? _server('email'),
+              ),
+              const SizedBox(height: TrimSpace.s4),
+              TextFormField(
+                controller: _phone,
+                keyboardType: TextInputType.phone,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.telephoneNumber],
+                decoration: const InputDecoration(
+                    labelText: 'Phone number (optional)',
                     helperText: 'We never share it with salons without a booking',
-                    prefixIcon: Icon(Icons.alternate_email)),
-                validator: (v) =>
-                    Validators.identifier(v) ?? _server('phone') ?? _server('email'),
+                    prefixIcon: Icon(Icons.phone_outlined)),
+                validator: (v) {
+                  if (v == null || v.trim().isEmpty) return null;
+                  return Validators.phone(v) ?? _server('phone');
+                },
               ),
               const SizedBox(height: TrimSpace.s4),
               TextFormField(
