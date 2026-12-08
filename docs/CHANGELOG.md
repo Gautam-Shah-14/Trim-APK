@@ -5,6 +5,25 @@ All notable changes, Keep a Changelog format.
 ## Customer app
 
 ### Unreleased
+#### Added
+- Per-app `customer/docs/Architecture.md` and `customer/docs/KT_Guide.md` (previously only the shared `docs/` versions existed).
+- **Style Studio real-time camera guide:** live camera preview with oval face overlay, real-time guidance text ("Move closer", "Look straight at the camera", etc.), auto-capture after 3 consecutive passing frames (~1.5s stability), manual shutter fallback. Replaces static photo upload as the primary Style Studio entry point; gallery and "I know my shape" flows unchanged.
+- MediaPipe Face Landmarker `detectFromBytes` method channel for frame-by-frame JPEG analysis (Kotlin side).
+- `camera` package (^0.11.1) dependency; `analyzeBytes` on `MediaPipeFaceAnalysisService` for byte-array face detection.
+- App lifecycle handling for camera (pause/resume on background/foreground).
+#### Changed
+- Splash screen: white background with centered `lockup-dark.png` (was amber background with separate pin + wordmark).
+- Style Studio intro: "Scan your face" is now the primary button (FilledButton); "Take a photo" demoted to OutlinedButton.
+- `QualityGate.maxYawOffset` relaxed from 0.12 to 0.15 for more natural head positions during guided capture.
+- Migrated face analysis service from ML Kit FaceMeshDetector to MediaPipe Face Landmarker via Kotlin method channel.
+#### Fixed
+- CameraX 1.5.x build: added `androidx.concurrent:concurrent-futures` transitive dependency for `camera_android_camerax` plugin compatibility.
+#### Fixed
+- Session expiry on Render free-tier cold-start: dedicated refresh Dio with 90 s timeout, retry once after 2 s on network failure before expiring.
+- ML Kit face detection: added `google_mlkit_face_detection` as fallback when FaceMeshDetector returns nothing (model not yet downloaded via Play Services). FaceDetector is bundled and always works; synthesises approximate FaceLandmarks from sparse landmarks.
+- MFA setup QR code: replaced server-side `qrDataUrl` (SVG base64 that `Image.memory` couldn't render) with client-side `qr_flutter` QR rendering from the `otpAuthUrl`. QR now always displays.
+- Salon detail hides services that no staff member can perform (a staff with empty serviceIds is a generalist per spec). Prevents selecting unbookable services.
+- Signup icon size and layout fix.
 #### Added (auth hardening)
 - Email OTP verification flow during signup: sends a 6-digit code, verifies it, then registers with `emailVerificationToken`.
 - MFA challenge screen on login: 6-digit TOTP code or 8-character backup code entry when the server returns `mfaRequired`.
@@ -17,8 +36,12 @@ All notable changes, Keep a Changelog format.
 - Profile > Notifications (booking reminders / offers toggles, permission status, debug test button); permission requested after the first confirmed booking behind a rationale sheet.
 - Android: POST_NOTIFICATIONS and RECEIVE_BOOT_COMPLETED; plugin-merged VIBRATE / FOREGROUND_SERVICE* removed; core library desugaring enabled; compileSdk raised to 37 (flutter_local_notifications 23 / androidx.core 1.19 require it; targetSdk and minSdk unchanged).
 #### Changed
+- Splash screen: white background with centred `lockup-dark.png` (was amber background with separate pin + wordmark).
+- Signup flow: split into email-first with optional phone; icon size fix.
 - Reconciled with `Trim-BE/openapi.yaml`: register returns tokens, `/me` is `{user, memberships}`, salon list fields (`ratingAvg`, `ratingCount`, `startingPricePaise`), booking `hasReview`, cancel sends a body, hairstyles use `serviceTemplateIds`, "Book this style" filters with `templateId`.
 - Legal screen, sign-up consent text and About link directly to the TokenBurners Privacy Policy, Terms of Use and Cookies Notice (single config constant, external browser). Removed any individual's name and legal-form wording; About says "A TokenBurners product".
+#### Added (signup)
+- Signup split into email-first flow with optional phone number.
 #### Added (spec 11.11 contract changes)
 - 429 handling with `Retry-After` + jittered, bounded backoff for GETs and a friendly message for writes.
 - 409 `SLOT_TAKEN` alternatives offered as one-tap chips (tolerated when absent).
@@ -39,6 +62,14 @@ All notable changes, Keep a Changelog format.
 
 ### Unreleased
 - Replaced the generated Flutter starter README with salon-app setup, configuration, feature and verification guidance.
+#### Added
+- CRM customer list with visit history and spending.
+- Per-app `salon/docs/Architecture.md` and `salon/docs/KT_Guide.md`.
+#### Changed
+- Splash screen: white background with centered `lockup-dark.png` (was default background with salon pin + wordmark + "Salon" text + spinner).
+- App icon redesigned: cream/white pin on amber `#FFB808` background (was dark pin with scissors overlay). Generated via `flutter_launcher_icons`.
+#### Fixed
+- Session expiry on Render cold-start: refresh Dio timeout raised to 45 s, retry once after 2 s on network failure before expiring the session. Matches the customer app fix.
 #### Changed (client contract, spec 11.11)
 - Reconciled requests with `Trim-BE/openapi.yaml`: membership readOnly/subscriptionStatus/planCode/staffId used (non-owners no longer depend on the owner-only subscription endpoint), logout sends no body, salon PATCH sends billFooter only when changed, staff phone normalised to E.164, mustChangePassword prompts a password change.
 - 429 handling with Retry-After and jittered backoff; availability throttled to one request per 10 s per query; SLOT_TAKEN shows server alternatives in walk-in booking (and reschedule).
