@@ -68,7 +68,7 @@ class _Intro extends StatelessWidget {
     return ListView(padding: const EdgeInsets.all(TrimSpace.s4), children: [
       Text('Style Studio', style: t.headlineMedium),
       const SizedBox(height: TrimSpace.s1),
-      Text('Find your face shape and get hairstyle ideas that suit it.',
+      Text('Add a clear, front-facing photo of your face to find your face shape and get hairstyle ideas that suit it.',
           style: t.bodyLarge?.copyWith(color: p.inkMuted)),
       const SizedBox(height: TrimSpace.s4),
       const _PrivacyNote(),
@@ -98,6 +98,15 @@ class _Intro extends StatelessWidget {
       ),
       const SizedBox(height: TrimSpace.s4),
       FilledButton.icon(
+        onPressed: () => Get.toNamed(Routes.cameraGuide),
+        icon: const Icon(Icons.face_retouching_natural),
+        label: const Text('Scan your face'),
+      ),
+      const SizedBox(height: TrimSpace.s2),
+      Text('Real-time guided capture',
+          style: t.bodySmall?.copyWith(color: p.inkMuted), textAlign: TextAlign.center),
+      const SizedBox(height: TrimSpace.s3),
+      OutlinedButton.icon(
         onPressed: () => c.pick(camera: true),
         icon: const Icon(Icons.photo_camera_outlined),
         label: const Text('Take a photo'),

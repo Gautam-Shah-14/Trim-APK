@@ -15,7 +15,12 @@ import '../features/salon/salon_controller.dart';
 import '../features/salon/salon_page.dart';
 import '../features/splash/onboarding_page.dart';
 import '../features/splash/splash_page.dart';
+import '../features/studio/camera_guide_controller.dart';
+import '../features/studio/camera_guide_page.dart';
 import '../features/studio/style_detail_page.dart';
+import '../features/studio/style_studio_controller.dart';
+import '../services/services.dart';
+import '../studio/face_shape.dart';
 
 class Routes {
   static const splash = '/';
@@ -31,6 +36,7 @@ class Routes {
   static const legal = '/legal';
   static const emailOtp = '/email-otp';
   static const mfaChallenge = '/mfa-challenge';
+  static const cameraGuide = '/camera-guide';
 }
 
 class BookArgs {
@@ -73,5 +79,19 @@ class AppPages {
     GetPage(name: Routes.legal, page: () => const LegalPage()),
     GetPage(name: Routes.emailOtp, page: () => const EmailOtpPage()),
     GetPage(name: Routes.mfaChallenge, page: () => const MfaChallengePage()),
+    GetPage(
+      name: Routes.cameraGuide,
+      page: () => const CameraGuidePage(),
+      binding: BindingsBuilder(() {
+        Get.put(CameraGuideController(
+          analyzer: MediaPipeFaceAnalysisService(),
+          gate: const QualityGate(),
+          onCaptured: (path) {
+            Get.back();
+            Get.find<StyleStudioController>().analyze(path);
+          },
+        ));
+      }),
+    ),
   ];
 }
