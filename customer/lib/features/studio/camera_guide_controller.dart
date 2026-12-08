@@ -115,7 +115,9 @@ class CameraGuideController extends GetxController {
       if (report.passed) {
         stableCount.value++;
         guidanceMessage.value = 'Hold still...';
-        ovalColor.value = const Color(0xFFFFB808);
+        ovalColor.value = stableCount.value >= _stableThreshold - 1
+            ? const Color(0xFF4CAF50) // green when nearly/fully stable
+            : const Color(0xFFFFB808); // amber while building stability
         guideState.value = GuideState.stable;
         if (stableCount.value >= _stableThreshold) {
           _sampleTimer?.cancel();

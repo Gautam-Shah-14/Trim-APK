@@ -117,7 +117,7 @@ class _CameraGuidePageState extends State<CameraGuidePage> with WidgetsBindingOb
                                   Icons.circle,
                                   size: 14,
                                   color: i < c.stableCount.value
-                                      ? const Color(0xFFFFB808)
+                                      ? const Color(0xFF4CAF50)
                                       : Colors.white38,
                                 ),
                               ),
