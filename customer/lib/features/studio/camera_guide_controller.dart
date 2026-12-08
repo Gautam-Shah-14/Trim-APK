@@ -100,6 +100,12 @@ class CameraGuideController extends GetxController {
     }
   }
 
+  Future<void> forceCapture() async {
+    if (guideState.value == GuideState.capturing || guideState.value == GuideState.done) return;
+    _sampleTimer?.cancel();
+    await _capture();
+  }
+
   Future<void> _capture() async {
     final c = camera;
     if (c == null) return;

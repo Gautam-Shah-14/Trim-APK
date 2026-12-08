@@ -18,14 +18,10 @@ class _CameraGuidePageState extends State<CameraGuidePage> {
   bool _shooting = false;
 
   Future<void> _manualShutter() async {
-    final cam = c.camera;
-    if (_shooting || cam == null || !cam.value.isInitialized) return;
+    if (_shooting) return;
     _shooting = true;
     try {
-      final x = await cam.takePicture();
-      c.onCaptured(x.path);
-    } catch (_) {
-      c.guidanceMessage.value = 'Could not capture. Try again.';
+      await c.forceCapture();
     } finally {
       _shooting = false;
     }
