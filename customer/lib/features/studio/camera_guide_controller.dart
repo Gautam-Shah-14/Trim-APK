@@ -29,21 +29,55 @@ class CameraGuideController extends GetxController {
   static const _stableThreshold = 3;
 
   Future<void> initCamera() async {
+    guideState.value = GuideState.initializing;
     try {
       final cams = await availableCameras();
-      if (cams.isEmpty) throw StateError('no camera');
+      if (cams.isEmpty) {
+        _fail('Camera permission needed. Check app settings.');
+        return;
+      }
       final cam = cams.firstWhere((c) => c.lensDirection == CameraLensDirection.front,
           orElse: () => cams.first);
       final c = CameraController(cam, ResolutionPreset.medium, enableAudio: false);
       camera = c;
       await c.initialize();
-      if (_closed) return;
+      if (_closed) {
+        await c.dispose();
+        return;
+      }
       guidanceMessage.value = 'Position your face in the oval';
       startScanning();
+    } on CameraException catch (_) {
+      _fail('Camera permission needed. Check app settings.');
     } catch (_) {
-      guideState.value = GuideState.failed;
-      guidanceMessage.value = 'Camera unavailable';
+      _fail('Camera unavailable');
     }
+  }
+
+  void _fail(String message) {
+    if (_closed) return;
+    guideState.value = GuideState.failed;
+    guidanceMessage.value = message;
+  }
+
+  /// App went to background: release the camera.
+  Future<void> pauseCamera() async {
+    _sampleTimer?.cancel();
+    final c = camera;
+    camera = null;
+    final s = guideState.value;
+    if (s != GuideState.done && s != GuideState.failed) {
+      guideState.value = GuideState.initializing;
+    }
+    await c?.dispose();
+  }
+
+  /// App returned to foreground: reopen the camera.
+  Future<void> resumeCamera() async {
+    if (_closed || camera != null) return;
+    final s = guideState.value;
+    if (s == GuideState.done || s == GuideState.capturing) return;
+    await initCamera();
   }
 
   void startScanning() {

@@ -12,10 +12,31 @@ class CameraGuidePage extends StatefulWidget {
   State<CameraGuidePage> createState() => _CameraGuidePageState();
 }
 
-class _CameraGuidePageState extends State<CameraGuidePage> {
+class _CameraGuidePageState extends State<CameraGuidePage> with WidgetsBindingObserver {
   late final CameraGuideController c = Get.find<CameraGuideController>();
-  late final Future<void> _init = c.initCamera();
   bool _shooting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    c.initCamera();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive) {
+      c.pauseCamera();
+    } else if (state == AppLifecycleState.resumed) {
+      c.resumeCamera();
+    }
+  }
 
   Future<void> _manualShutter() async {
     if (_shooting) return;
@@ -31,11 +52,11 @@ class _CameraGuidePageState extends State<CameraGuidePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: FutureBuilder<void>(
-        future: _init,
-        builder: (context, snap) {
+      body: Obx(() {
+          final st = c.guideState.value;
           final cam = c.camera;
-          final ready = snap.connectionState == ConnectionState.done &&
+          final ready = st != GuideState.initializing &&
+              st != GuideState.failed &&
               cam != null &&
               cam.value.isInitialized;
           return Stack(
@@ -132,10 +153,36 @@ class _CameraGuidePageState extends State<CameraGuidePage> {
                   ),
                 ),
               ),
+              if (st == GuideState.initializing)
+                const Center(
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    CircularProgressIndicator(color: Color(0xFFFFB808)),
+                    SizedBox(height: 16),
+                    Text('Starting camera...', style: TextStyle(color: Colors.white)),
+                  ]),
+                ),
+              if (st == GuideState.done)
+                const Center(
+                  child: Icon(Icons.check_circle, color: Color(0xFF2ECC71), size: 96),
+                ),
+              if (st == GuideState.failed)
+                Container(
+                  color: Colors.black,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.all(24),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.videocam_off, color: Colors.white70, size: 48),
+                    const SizedBox(height: 16),
+                    Text(c.guidanceMessage.value,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.white, fontSize: 16)),
+                    const SizedBox(height: 24),
+                    FilledButton(onPressed: Get.back, child: const Text('Go back')),
+                  ]),
+                ),
             ],
           );
-        },
-      ),
+        }),
     );
   }
 }
