@@ -1,11 +1,10 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:gal/gal.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_mlkit_face_mesh_detection/google_mlkit_face_mesh_detection.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -194,12 +193,14 @@ class FaceAnalysis {
 
 abstract class FaceAnalysisService {
   Future<FaceAnalysis> analyze(String imagePath);
+  Future<FaceAnalysis> analyzeBytes(Uint8List jpegBytes, double imageWidth, double imageHeight);
   void dispose();
 }
 
-/// Uses ML Kit Face Mesh (468 points) fully on-device. The photo is never uploaded.
-class MlKitFaceAnalysisService implements FaceAnalysisService {
-  FaceMeshDetector? _detector;
+/// Uses MediaPipe Face Landmarker (478 points, bundled model) via a Kotlin
+/// method channel. Fully on-device; the photo is never uploaded.
+class MediaPipeFaceAnalysisService implements FaceAnalysisService {
+  static const _channel = MethodChannel('com.tokenburners.trim/face_landmarker');
 
   @override
   Future<FaceAnalysis> analyze(String imagePath) async {
@@ -219,27 +220,59 @@ class MlKitFaceAnalysisService implements FaceAnalysisService {
     desc.dispose();
     buffer.dispose();
 
-    _detector ??= FaceMeshDetector(option: FaceMeshDetectorOptions.faceMesh);
-    final meshes = await _detector!.processImage(InputImage.fromFilePath(imagePath));
-    if (meshes.isEmpty) {
+    final result = await _channel.invokeMapMethod<String, dynamic>(
+        'detect', {'path': imagePath});
+    if (result == null) {
       return FaceAnalysis(faceCount: 0, imageWidth: w, imageHeight: h, brightness: brightness);
     }
+
+    final faceCount = result['faceCount'] as int;
+    if (faceCount == 0 || result['landmarks'] == null) {
+      return FaceAnalysis(faceCount: faceCount, imageWidth: w, imageHeight: h, brightness: brightness);
+    }
+
     FaceLandmarks? lm;
-    if (meshes.length == 1) {
-      final pts = List<Pt>.filled(468, const Pt(0, 0));
-      for (final p in meshes.first.points) {
-        if (p.index >= 0 && p.index < 468) pts[p.index] = Pt(p.x, p.y, p.z);
+    if (faceCount == 1) {
+      final raw = (result['landmarks'] as List).cast<double>();
+      final count = raw.length ~/ 3;
+      final pts = List<Pt>.generate(
+        count,
+        (i) => Pt(raw[i * 3], raw[i * 3 + 1], raw[i * 3 + 2]),
+      );
+      if (pts.length >= 468) {
+        lm = FaceLandmarks.fromMesh(pts);
       }
-      lm = FaceLandmarks.fromMesh(pts);
     }
     return FaceAnalysis(
-        faceCount: meshes.length, landmarks: lm, imageWidth: w, imageHeight: h, brightness: brightness);
+        faceCount: faceCount, landmarks: lm, imageWidth: w, imageHeight: h, brightness: brightness);
+  }
+
+  @override
+  Future<FaceAnalysis> analyzeBytes(Uint8List jpegBytes, double imageWidth, double imageHeight) async {
+    // Brightness is skipped for frame samples (not worth the cost at ~500ms intervals).
+    final result = await _channel.invokeMapMethod<String, dynamic>(
+        'detectFromBytes', {'bytes': jpegBytes});
+    if (result == null) {
+      return FaceAnalysis(faceCount: 0, imageWidth: imageWidth, imageHeight: imageHeight);
+    }
+    final faceCount = result['faceCount'] as int;
+    if (faceCount == 0 || result['landmarks'] == null) {
+      return FaceAnalysis(faceCount: faceCount, imageWidth: imageWidth, imageHeight: imageHeight);
+    }
+    FaceLandmarks? lm;
+    if (faceCount == 1) {
+      final raw = (result['landmarks'] as List).cast<double>();
+      final count = raw.length ~/ 3;
+      final pts = List<Pt>.generate(count, (i) => Pt(raw[i * 3], raw[i * 3 + 1], raw[i * 3 + 2]));
+      if (pts.length >= 468) lm = FaceLandmarks.fromMesh(pts);
+    }
+    return FaceAnalysis(
+        faceCount: faceCount, landmarks: lm, imageWidth: imageWidth, imageHeight: imageHeight);
   }
 
   @override
   void dispose() {
-    _detector?.close();
-    _detector = null;
+    _channel.invokeMethod<void>('close');
   }
 }
 

@@ -444,6 +444,8 @@ class _CountingDiscover implements DiscoverRepository {
   Future<SalonDetail> salon(String id) => inner.salon(id);
   @override
   Future<Paged<Review>> reviews(String salonId, {String? cursor}) => inner.reviews(salonId, cursor: cursor);
+  @override
+  Future<LiveStatus> liveStatus(String salonId) => inner.liveStatus(salonId);
 }
 
 class _FakePhotos implements PhotoSource {
@@ -458,6 +460,8 @@ class _FakeAnalyzer implements FaceAnalysisService {
   _FakeAnalyzer(this.a);
   @override
   Future<FaceAnalysis> analyze(String imagePath) async => a;
+  @override
+  Future<FaceAnalysis> analyzeBytes(Uint8List jpegBytes, double imageWidth, double imageHeight) async => a;
   @override
   void dispose() {}
 }
