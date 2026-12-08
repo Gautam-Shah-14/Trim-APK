@@ -236,7 +236,7 @@ class QualityGate {
   final double maxBrightness;
 
   const QualityGate({
-    this.maxYawOffset = 0.12,
+    this.maxYawOffset = 0.15,
     this.maxRollDeg = 12,
     this.minFaceWidthFraction = 0.25,
     this.minBrightness = 0.22,
