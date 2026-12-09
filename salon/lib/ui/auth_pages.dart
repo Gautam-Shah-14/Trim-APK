@@ -21,17 +21,14 @@ class _BootPageState extends State<BootPage> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Image.asset('assets/images/salon-pin-512.png', width: 120, height: 120),
-            const SizedBox(height: 16),
-            Text('Trim Salon', style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: 24),
-            const CircularProgressIndicator(),
-          ]),
-        ),
-      );
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: Center(
+        child: Image.asset('assets/images/lockup-light.png', height: 48, semanticLabel: 'Trim'),
+      ),
+    );
+  }
 }
 
 class LoginPage extends StatefulWidget {
@@ -62,7 +59,14 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Center(child: Image.asset('assets/images/salon-pin-512.png', width: 112, height: 112)),
                   const SizedBox(height: 12),
-                  Text('Trim Salon', textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineLarge),
+                  Center(child: Image.asset(
+                    Theme.of(context).brightness == Brightness.dark
+                        ? 'assets/images/wordmark-dark.png'
+                        : 'assets/images/wordmark-light.png',
+                    height: 36, semanticLabel: 'Trim',
+                  )),
+                  const SizedBox(height: 4),
+                  Text('Salon', textAlign: TextAlign.center, style: TrimText.title.copyWith(color: p.inkMuted)),
                   const SizedBox(height: 4),
                   Text('Sign in with your salon staff or owner account',
                       textAlign: TextAlign.center, style: TrimText.bodySmall.copyWith(color: p.inkMuted)),
