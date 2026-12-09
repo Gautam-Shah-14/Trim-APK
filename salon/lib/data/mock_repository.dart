@@ -161,7 +161,16 @@ class MockRepository implements TrimRepository {
   }
 
   @override
+  Future<void> deleteAccount() async {
+    await Future.delayed(const Duration(milliseconds: 300));
+    _signedIn = false;
+  }
+
+  @override
   Future<SessionInfo?> restoreSession() async => _signedIn ? SessionInfo(_user, _memberships) : null;
+
+  @override
+  Future<SessionInfo?> restoreCachedSession() async => _signedIn ? SessionInfo(_user, _memberships) : null;
 
   // ---- salon ----
   @override

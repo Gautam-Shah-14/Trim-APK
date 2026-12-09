@@ -25,8 +25,10 @@ class ApiRepository implements TrimRepository {
           if (deviceLabel != null) 'deviceLabel': deviceLabel,
           'client': 'salon_app',
         });
-    final r = AuthResult.fromJson(_map(e.data));
+    final raw = _map(e.data);
+    final r = AuthResult.fromJson(raw);
     await api.tokens.save(access: r.accessToken, refresh: r.refreshToken);
+    await api.tokens.saveCachedSession(jsonEncode(raw));
     return r;
   }
 
@@ -47,6 +49,11 @@ class ApiRepository implements TrimRepository {
   }
 
   @override
+  Future<void> deleteAccount() async {
+    await api.delete('/me');
+  }
+
+  @override
   Future<SessionInfo?> restoreSession() async {
     if (await api.tokens.readRefresh() == null) return null;
     try {
@@ -54,9 +61,27 @@ class ApiRepository implements TrimRepository {
       final m = _map(e.data);
       final user = AppUser.fromJson(_map(m['user'] ?? m));
       final ms = _maps(m['memberships']).map(Membership.fromJson).toList();
-      return SessionInfo(user, ms);
+      final info = SessionInfo(user, ms);
+      await api.tokens.saveCachedSession(jsonEncode(m));
+      return info;
     } on ApiException catch (e) {
       if (e.isNetwork) rethrow;
+      return null;
+    }
+  }
+
+  @override
+  Future<SessionInfo?> restoreCachedSession() async {
+    if (await api.tokens.readRefresh() == null) return null;
+    final raw = await api.tokens.readCachedSession();
+    if (raw == null) return null;
+    try {
+      final m = jsonDecode(raw) as Map;
+      final user = AppUser.fromJson(_map(m['user'] ?? m));
+      final ms = _maps(m['memberships']).map(Membership.fromJson).toList();
+      if (ms.isEmpty) return null;
+      return SessionInfo(user, ms);
+    } catch (_) {
       return null;
     }
   }

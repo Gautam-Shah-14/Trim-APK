@@ -1093,6 +1093,33 @@ class SettingsPage extends StatelessWidget {
         ListTile(leading: const Icon(Icons.info_outline), title: const Text('About & legal'), trailing: const Icon(Icons.chevron_right), onTap: () => Get.to(() => const AboutPage())),
         const Divider(),
         ListTile(
+          leading: Icon(Icons.delete_forever, color: pal(context).danger),
+          title: Text('Delete my account', style: TextStyle(color: pal(context).danger)),
+          subtitle: const Text('Permanently remove your data'),
+          onTap: () async {
+            final yes = await confirm(
+              context,
+              'Delete your account?',
+              'Your profile, staff memberships and login will be permanently removed. '
+              'Bookings and invoices you created will remain anonymised in salon records. '
+              'This cannot be undone.',
+              yes: 'Delete account',
+              danger: true,
+            );
+            if (!yes) return;
+            try {
+              await s.repo.deleteAccount();
+              s.logout();
+            } catch (e) {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(errorText(e))),
+                );
+              }
+            }
+          },
+        ),
+        ListTile(
           leading: Icon(Icons.logout, color: pal(context).danger),
           title: Text('Sign out', style: TextStyle(color: pal(context).danger, fontWeight: FontWeight.w700)),
           onTap: () async {

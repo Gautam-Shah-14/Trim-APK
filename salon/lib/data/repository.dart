@@ -14,9 +14,13 @@ abstract class TrimRepository {
   Future<AuthResult> login(String identifier, String password, {String? deviceLabel});
   Future<void> logout();
   Future<void> changePassword(String current, String next);
+  Future<void> deleteAccount();
 
   /// Restores a stored session on boot (GET /me incl. memberships); null if none/invalid.
   Future<SessionInfo?> restoreSession();
+
+  /// Returns the last cached session (from secure storage) for offline boot.
+  Future<SessionInfo?> restoreCachedSession();
 
   // ---- salon ----
   Future<SalonProfile> getSalon(String salonId);
