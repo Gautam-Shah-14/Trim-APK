@@ -12,7 +12,7 @@ All notable changes, Keep a Changelog format.
 - `camera` package (^0.11.1) dependency; `analyzeBytes` on `MediaPipeFaceAnalysisService` for byte-array face detection.
 - App lifecycle handling for camera (pause/resume on background/foreground).
 #### Changed
-- Splash screen: white background with centered `lockup-dark.png` (was amber background with separate pin + wordmark).
+- Splash screen: white background with centered `lockup-light.png` (black text variant, visible on white).
 - Style Studio intro: "Scan your face" is now the primary button (FilledButton); "Take a photo" demoted to OutlinedButton.
 - `QualityGate.maxYawOffset` relaxed from 0.12 to 0.15 for more natural head positions during guided capture.
 - Migrated face analysis service from ML Kit FaceMeshDetector to MediaPipe Face Landmarker via Kotlin method channel.
@@ -65,8 +65,10 @@ All notable changes, Keep a Changelog format.
 #### Added
 - CRM customer list with visit history and spending.
 - Per-app `salon/docs/Architecture.md` and `salon/docs/KT_Guide.md`.
+- **Delete account** option in Settings (DPDP erasure right): confirmation dialog, calls `DELETE /me`, handles 409 SOLE_OWNER with server message.
 #### Changed
-- Splash screen: white background with centered `lockup-dark.png` (was default background with salon pin + wordmark + "Salon" text + spinner).
+- Splash screen: white background with centered `lockup-light.png` (black text variant, visible on white).
+- App icon foreground scaled to 80% for visual parity with customer app icon size.
 - App icon redesigned: cream/white pin on amber `#FFB808` background (was dark pin with scissors overlay). Generated via `flutter_launcher_icons`.
 #### Fixed
 - Session expiry on Render cold-start: refresh Dio timeout raised to 45 s, retry once after 2 s on network failure before expiring the session. Matches the customer app fix.
