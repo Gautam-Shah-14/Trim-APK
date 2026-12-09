@@ -313,6 +313,12 @@ class MockDiscoverRepository implements DiscoverRepository {
     await be.delay();
     return be.slots(serviceIds, staffId, date);
   }
+
+  @override
+  Future<LiveStatus> liveStatus(String salonId) async {
+    await be.delay();
+    return LiveStatus(queueCount: 3, nextFreeSlot: '14:30', updatedAt: DateTime.now());
+  }
 }
 
 class MockBookingRepository implements BookingRepository {

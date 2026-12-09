@@ -93,7 +93,7 @@ class Deps {
     if (!Get.isRegistered<StyleStudioController>()) {
       Get.put(StyleStudioController(
         photos: Get.find<PhotoSource>(),
-        analyzer: MlKitFaceAnalysisService(),
+        analyzer: MediaPipeFaceAnalysisService(),
         hairstyles: Get.find<HairstyleRepository>(),
         gallery: Get.find<GallerySaver>(),
       ));

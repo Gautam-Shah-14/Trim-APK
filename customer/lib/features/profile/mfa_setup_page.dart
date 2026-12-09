@@ -1,8 +1,7 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../app/theme.dart';
 import '../../core/api_exception.dart';
@@ -140,21 +139,22 @@ class _MfaSetupPageState extends State<MfaSetupPage> {
   }
 
   Widget _buildQrImage() {
-    final url = _setup!.qrDataUrl;
-    if (url.startsWith('data:image/')) {
-      try {
-        final b64 = url.split(',').last;
-        final bytes = base64Decode(b64);
-        return Image.memory(bytes, width: 200, height: 200, fit: BoxFit.contain);
-      } catch (_) {
-        // Fall through.
-      }
+    final uri = _setup!.otpAuthUrl;
+    if (uri.isNotEmpty) {
+      return QrImageView(
+        data: uri,
+        version: QrVersions.auto,
+        size: 200,
+        backgroundColor: Colors.white,
+        eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: Colors.black),
+        dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: Colors.black),
+      );
     }
     return Container(
       width: 200,
       height: 200,
       color: context.pal.surfaceWarm,
-      child: Center(child: Text('QR Code', style: Theme.of(context).textTheme.bodySmall)),
+      child: Center(child: Text('QR unavailable', style: Theme.of(context).textTheme.bodySmall)),
     );
   }
 

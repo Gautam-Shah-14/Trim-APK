@@ -70,15 +70,15 @@ class ApiClient {
         _rnd = random ?? Random(),
         dio = Dio(BaseOptions(
           baseUrl: baseUrl,
-          connectTimeout: const Duration(seconds: 15),
-          receiveTimeout: const Duration(seconds: 20),
+          connectTimeout: const Duration(seconds: 45),
+          receiveTimeout: const Duration(seconds: 45),
           headers: {'Accept': 'application/json'},
           validateStatus: (_) => true,
         )),
         _refreshDio = Dio(BaseOptions(
           baseUrl: baseUrl,
-          connectTimeout: const Duration(seconds: 15),
-          receiveTimeout: const Duration(seconds: 20),
+          connectTimeout: const Duration(seconds: 90),
+          receiveTimeout: const Duration(seconds: 90),
           validateStatus: (_) => true,
         )) {
     if (adapter != null) {
@@ -96,17 +96,21 @@ class ApiClient {
       if (res.statusCode == 401 &&
           req.extra['noAuth'] != true &&
           req.extra['retried'] != true) {
-        final ok = await _refreshOnce();
-        if (ok) {
-          try {
+        try {
+          final ok = await _refreshOnce();
+          if (ok) {
             req.extra['retried'] = true;
             final t = await tokens.readAccess();
             req.headers['Authorization'] = 'Bearer $t';
             final retry = await dio.fetch<dynamic>(req);
             return h.resolve(retry);
-          } on DioException catch (e) {
-            return h.reject(e);
           }
+        } on ApiException {
+          // Refresh failed due to network/timeout — let the caller see a
+          // network error instead of the stale 401 response.
+          rethrow;
+        } on DioException catch (e) {
+          return h.reject(e);
         }
       }
       h.next(res);
@@ -124,23 +128,34 @@ class ApiClient {
       await _expire();
       return false;
     }
-    try {
-      final res = await _refreshDio
-          .post<dynamic>('/auth/refresh', data: {'refreshToken': refresh});
-      final body = res.data;
-      if (res.statusCode == 200 && body is Map && body['data'] is Map) {
-        final d = body['data'] as Map;
-        await tokens.save('${d['accessToken']}', '${d['refreshToken']}');
-        return true;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        final res = await _refreshDio
+            .post<dynamic>('/auth/refresh', data: {'refreshToken': refresh});
+        final body = res.data;
+        if (res.statusCode == 200 && body is Map && body['data'] is Map) {
+          final d = body['data'] as Map;
+          await tokens.save('${d['accessToken']}', '${d['refreshToken']}');
+          return true;
+        }
+        if (res.statusCode == 401 || res.statusCode == 403) {
+          await _expire();
+          return false;
+        }
+        return false;
+      } on DioException catch (e) {
+        if (attempt == 0) {
+          await _sleep(const Duration(seconds: 2));
+          continue;
+        }
+        // Network/timeout failure — throw as network error so callers
+        // (especially bootstrap) don't treat it as an expired session.
+        throw ApiException(ApiException.network,
+            'Can\'t reach Trim. Check your connection and try again.',
+            status: e.response?.statusCode);
       }
-      if (res.statusCode == 401 || res.statusCode == 403) {
-        await _expire();
-      }
-      return false;
-    } on DioException {
-      // Network trouble: keep the session, let the caller see the 401/failure.
-      return false;
     }
+    return false;
   }
 
   Future<void> _expire() async {

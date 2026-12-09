@@ -105,16 +105,45 @@ class _Body extends StatelessWidget {
             Text(s.description!, style: t.bodyMedium),
           ],
           if (s.hours.isNotEmpty) _Hours(s.hours),
+          Obx(() {
+            final ls = c.liveStatus.value;
+            if (ls == null) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(top: TrimSpace.s3),
+              child: Card(
+                color: p.amberSoft,
+                child: Padding(
+                  padding: const EdgeInsets.all(TrimSpace.s4),
+                  child: Row(children: [
+                    Icon(Icons.people_outline, color: p.onAmber),
+                    const SizedBox(width: TrimSpace.s3),
+                    Expanded(child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${ls.queueCount} booking${ls.queueCount == 1 ? '' : 's'} today',
+                            style: t.titleSmall),
+                        if (ls.nextFreeSlot != null)
+                          Text('Next free slot: ${ls.nextFreeSlot}', style: t.bodySmall),
+                      ],
+                    )),
+                    Icon(Icons.circle, size: 8, color: p.success),
+                    const SizedBox(width: 4),
+                    Text('Live', style: t.labelSmall?.copyWith(color: p.success)),
+                  ]),
+                ),
+              ),
+            );
+          }),
           const SectionHeader('Services'),
-          if (s.services.isEmpty)
+          if (s.bookableServices.isEmpty)
             const Padding(
-                padding: EdgeInsets.all(TrimSpace.s4), child: Text('No services listed yet.')),
+                padding: EdgeInsets.all(TrimSpace.s4), child: Text('No services available right now.')),
           for (final cat in cats) ...[
             Padding(
               padding: const EdgeInsets.only(top: TrimSpace.s2, bottom: TrimSpace.s1),
               child: Text(cat.toUpperCase(), style: t.labelMedium),
             ),
-            for (final sv in s.services.where((e) => e.category == cat))
+            for (final sv in s.bookableServices.where((e) => e.category == cat))
               Obx(() => _ServiceTile(
                     sv,
                     selected: c.selected.contains(sv.id),

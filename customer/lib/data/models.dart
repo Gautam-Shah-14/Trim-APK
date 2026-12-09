@@ -203,9 +203,21 @@ class SalonDetail {
     );
   }
 
+  /// Services that at least one bookable staff member can perform.
+  /// Per spec, a staff member with empty serviceIds performs all services.
+  List<SalonService> get bookableServices {
+    final hasGeneralist = staff.any((m) => m.serviceIds.isEmpty);
+    if (hasGeneralist) return services;
+    final covered = <String>{};
+    for (final m in staff) {
+      covered.addAll(m.serviceIds);
+    }
+    return services.where((s) => covered.contains(s.id)).toList();
+  }
+
   List<String> get categories {
     final s = <String>{};
-    for (final e in services) {
+    for (final e in bookableServices) {
       s.add(e.category);
     }
     return s.toList();
@@ -219,6 +231,18 @@ class Slot {
   const Slot(this.staffId, this.startsAt, this.endsAt);
   factory Slot.fromJson(Map<String, dynamic> j) =>
       Slot('${j['staffId']}', DateTime.parse('${j['startsAt']}'), DateTime.parse('${j['endsAt']}'));
+}
+
+class LiveStatus {
+  final int queueCount;
+  final String? nextFreeSlot;
+  final DateTime updatedAt;
+  const LiveStatus({required this.queueCount, this.nextFreeSlot, required this.updatedAt});
+  factory LiveStatus.fromJson(Map<String, dynamic> j) => LiveStatus(
+    queueCount: _int(j['queueCount']),
+    nextFreeSlot: j['nextFreeSlot'] as String?,
+    updatedAt: DateTime.parse('${j['updatedAt']}'),
+  );
 }
 
 class BookingItem {

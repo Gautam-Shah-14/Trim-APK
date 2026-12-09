@@ -136,7 +136,7 @@ class RemoteAuthRepository implements AuthRepository {
   // --- MFA setup (profile) ---
   @override
   Future<MfaSetup> mfaSetup() async {
-    final data = _map(await api.get('/auth/mfa/setup'));
+    final data = _map(await api.post('/auth/mfa/setup'));
     return MfaSetup(
       secret: '${data['secret']}',
       otpAuthUrl: '${data['otpAuthUrl']}',
@@ -214,6 +214,12 @@ class RemoteDiscoverRepository implements DiscoverRepository {
     });
     final slots = (_map(d)['slots'] as List?) ?? const [];
     return slots.map((e) => Slot.fromJson(_map(e))).toList();
+  }
+
+  @override
+  Future<LiveStatus> liveStatus(String salonId) async {
+    final d = await api.get('/discover/salons/$salonId/live-status');
+    return LiveStatus.fromJson(_map(d));
   }
 }
 

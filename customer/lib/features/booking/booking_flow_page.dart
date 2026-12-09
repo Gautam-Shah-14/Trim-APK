@@ -279,42 +279,53 @@ class _SlotStep extends StatelessWidget {
         child: Align(alignment: Alignment.centerLeft, child: Text('Pick a date and time', style: t.headlineSmall)),
       ),
       SizedBox(
-        height: 76,
-        child: Obx(() => ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: TrimSpace.s4),
-              itemCount: days.length,
-              separatorBuilder: (_, _) => const SizedBox(width: TrimSpace.s2),
-              itemBuilder: (_, i) {
-                final d = days[i];
-                final sel = DateUtils.isSameDay(d, c.date.value);
-                return Semantics(
-                  button: true,
-                  selected: sel,
-                  label: DateFormat('EEEE d MMMM').format(d),
-                  child: InkWell(
-                    borderRadius: TrimRadius.mdAll,
-                    onTap: () => c.setDate(d),
-                    child: Container(
-                      width: 60,
-                      decoration: BoxDecoration(
-                        color: sel ? p.amber : p.surfaceRaised,
-                        borderRadius: TrimRadius.mdAll,
-                        border: Border.all(color: sel ? p.amber : p.lineStrong),
-                      ),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Text(DateFormat('EEE').format(d),
-                            style: t.bodySmall?.copyWith(color: sel ? p.onAmber : p.inkMuted)),
-                        Text('${d.day}',
-                            style: t.titleMedium?.copyWith(color: sel ? p.onAmber : p.ink)),
-                        Text(DateFormat('MMM').format(d),
-                            style: t.bodySmall?.copyWith(color: sel ? p.onAmber : p.inkMuted)),
-                      ]),
+        height: 80,
+        child: Obx(() {
+          final selDate = c.date.value;
+          return ListView.builder(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: TrimSpace.s4),
+            itemCount: days.length,
+            itemBuilder: (_, i) {
+              final d = days[i];
+              final sel = DateUtils.isSameDay(d, selDate);
+              return Padding(
+                padding: const EdgeInsets.only(right: TrimSpace.s2),
+                child: GestureDetector(
+                  onTap: () => c.setDate(d),
+                  child: AnimatedContainer(
+                    duration: TrimMotion.base,
+                    width: 62,
+                    decoration: BoxDecoration(
+                      color: sel ? p.amber : p.surface,
+                      borderRadius: TrimRadius.mdAll,
+                      border: Border.all(color: sel ? p.amber : p.lineStrong, width: sel ? 2 : 1),
+                      boxShadow: sel
+                          ? [BoxShadow(color: p.amber.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 2))]
+                          : null,
                     ),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Text(DateFormat('EEE').format(d),
+                          style: t.bodySmall?.copyWith(
+                              color: sel ? p.onAmber : p.inkMuted,
+                              fontWeight: sel ? FontWeight.w600 : FontWeight.normal)),
+                      const SizedBox(height: 2),
+                      Text('${d.day}',
+                          style: t.titleMedium?.copyWith(
+                              color: sel ? p.onAmber : p.ink,
+                              fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 2),
+                      Text(DateFormat('MMM').format(d),
+                          style: t.bodySmall?.copyWith(
+                              color: sel ? p.onAmber : p.inkMuted,
+                              fontSize: 11)),
+                    ]),
                   ),
-                );
-              },
-            )),
+                ),
+              );
+            },
+          );
+        }),
       ),
       Obx(() => c.message.value == null
           ? const SizedBox.shrink()

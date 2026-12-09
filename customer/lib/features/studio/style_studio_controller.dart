@@ -85,7 +85,7 @@ class StyleStudioController extends GetxController {
       phase.value = StudioPhase.result;
       await loadStyles();
     } catch (e) {
-      failure.value = 'Could not analyse this photo. Try another one.';
+      failure.value = 'Could not analyse this photo. Make sure it is a clear, front-facing face photo with good lighting. Try another one.';
       phase.value = StudioPhase.failed;
     }
   }

@@ -70,6 +70,7 @@ abstract class DiscoverRepository {
       required List<String> serviceIds,
       String? staffId,
       required DateTime date});
+  Future<LiveStatus> liveStatus(String salonId);
 }
 
 abstract class BookingRepository {

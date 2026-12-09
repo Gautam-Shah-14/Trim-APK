@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 
 import '../../core/api_exception.dart';
@@ -22,6 +24,9 @@ class SalonController extends GetxController {
 
   final selected = <String>{}.obs;
 
+  final liveStatus = Rxn<LiveStatus>();
+  Timer? _liveTimer;
+
   int get totalPaise => salon.value == null
       ? 0
       : salon.value!.services
@@ -41,12 +46,32 @@ class SalonController extends GetxController {
     load();
   }
 
+  @override
+  void onClose() {
+    _liveTimer?.cancel();
+    super.onClose();
+  }
+
+  void _startLivePolling() {
+    _fetchLiveStatus();
+    _liveTimer = Timer.periodic(const Duration(minutes: 5), (_) => _fetchLiveStatus());
+  }
+
+  Future<void> _fetchLiveStatus() async {
+    try {
+      liveStatus.value = await repo.liveStatus(salonId);
+    } on ApiException {
+      // non-critical: silently ignore
+    }
+  }
+
   Future<void> load() async {
     state.value = ViewState.loading;
     error.value = null;
     try {
       salon.value = await repo.salon(salonId);
       state.value = ViewState.ready;
+      _startLivePolling();
     } on ApiException catch (e) {
       error.value = e.message;
       state.value = ViewState.error;
