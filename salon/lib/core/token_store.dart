@@ -9,11 +9,15 @@ abstract class TokenStore {
   /// Remember the last active salon id across launches (non-sensitive).
   Future<String?> readSalonId();
   Future<void> saveSalonId(String? id);
+
+  /// Cache the last successful session JSON so we can restore offline.
+  Future<String?> readCachedSession();
+  Future<void> saveCachedSession(String? json);
 }
 
 class MemoryTokenStore implements TokenStore {
   MemoryTokenStore({this.access, this.refresh});
-  String? access, refresh, salonId;
+  String? access, refresh, salonId, _cached;
 
   @override
   Future<void> clear() async {
@@ -35,6 +39,10 @@ class MemoryTokenStore implements TokenStore {
 
   @override
   Future<void> saveSalonId(String? id) async => salonId = id;
+  @override
+  Future<String?> readCachedSession() async => _cached;
+  @override
+  Future<void> saveCachedSession(String? json) async => _cached = json;
 }
 
 class SecureTokenStore implements TokenStore {
@@ -65,6 +73,17 @@ class SecureTokenStore implements TokenStore {
       await _s.delete(key: 'salonId');
     } else {
       await _s.write(key: 'salonId', value: id);
+    }
+  }
+
+  @override
+  Future<String?> readCachedSession() => _s.read(key: 'cachedSession');
+  @override
+  Future<void> saveCachedSession(String? json) async {
+    if (json == null) {
+      await _s.delete(key: 'cachedSession');
+    } else {
+      await _s.write(key: 'cachedSession', value: json);
     }
   }
 }

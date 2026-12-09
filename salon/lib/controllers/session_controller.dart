@@ -60,9 +60,19 @@ class SessionController extends GetxController {
         mustChangePassword.value = info.user.mustChangePassword;
         await _afterAuth(info.memberships, restoreSalon: true);
       }
-    } on ApiException {
-      // Offline at boot: send to login rather than hang; tokens stay stored.
-      navigate(Routes.login);
+    } on ApiException catch (e) {
+      if (!e.isNetwork) {
+        navigate(Routes.login);
+        return;
+      }
+      final cached = await repo.restoreCachedSession();
+      if (cached == null) {
+        navigate(Routes.login);
+      } else {
+        user.value = cached.user;
+        mustChangePassword.value = cached.user.mustChangePassword;
+        await _afterAuth(cached.memberships, restoreSalon: true);
+      }
     } finally {
       booting.value = false;
     }
@@ -155,6 +165,7 @@ class SessionController extends GetxController {
     onReset?.call();
     await tokens.clear();
     await tokens.saveSalonId(null);
+    await tokens.saveCachedSession(null);
     user.value = null;
     active.value = null;
     memberships.clear();
@@ -166,6 +177,7 @@ class SessionController extends GetxController {
   void onSessionExpired() {
     if (user.value == null && active.value == null) return;
     onReset?.call();
+    tokens.saveCachedSession(null);
     user.value = null;
     active.value = null;
     memberships.clear();

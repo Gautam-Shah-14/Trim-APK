@@ -47,7 +47,12 @@ class AuthInterceptor extends Interceptor {
     if (!is401 || req.extra['skipAuth'] == true || req.extra['retried'] == true) {
       return handler.next(err);
     }
-    final ok = await _refreshOnce();
+    final bool ok;
+    try {
+      ok = await _refreshOnce();
+    } on ApiException {
+      return handler.next(err);
+    }
     if (!ok) return handler.next(err);
     try {
       final t = await tokens.readAccess();
@@ -73,20 +78,38 @@ class AuthInterceptor extends Interceptor {
       onSessionExpired?.call();
       return false;
     }
-    try {
-      final res = await refreshDio.post<dynamic>(
-        '/auth/refresh',
-        data: {'refreshToken': rt},
-        options: Options(extra: {'skipAuth': true}),
-      );
-      final d = (res.data as Map)['data'] as Map;
-      await tokens.save(access: d['accessToken'] as String, refresh: d['refreshToken'] as String);
-      return true;
-    } catch (_) {
-      await tokens.clear();
-      onSessionExpired?.call();
-      return false;
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        final res = await refreshDio.post<dynamic>(
+          '/auth/refresh',
+          data: {'refreshToken': rt},
+          options: Options(extra: {'skipAuth': true}),
+        );
+        final body = res.data;
+        if (res.statusCode == 200 && body is Map && body['data'] is Map) {
+          final d = body['data'] as Map;
+          await tokens.save(access: '${d['accessToken']}', refresh: '${d['refreshToken']}');
+          return true;
+        }
+        if (res.statusCode == 401 || res.statusCode == 403) {
+          await tokens.clear();
+          onSessionExpired?.call();
+          return false;
+        }
+        return false;
+      } on DioException catch (e) {
+        if (attempt == 0) {
+          await Future<void>.delayed(const Duration(seconds: 2));
+          continue;
+        }
+        throw ApiException(
+          status: e.response?.statusCode ?? 0,
+          code: 'NETWORK',
+          message: 'Can\'t reach Trim. Check your connection and try again.',
+        );
+      }
     }
+    return false;
   }
 }
 
@@ -141,14 +164,17 @@ class ApiClient {
     HttpClientAdapter? adapter,
     Future<void> Function(Duration)? sleep,
   }) {
-    BaseOptions opts() => BaseOptions(
+    BaseOptions opts({Duration? connectTimeout, Duration? receiveTimeout}) => BaseOptions(
           baseUrl: baseUrl,
-          connectTimeout: const Duration(seconds: 15),
-          receiveTimeout: const Duration(seconds: 30),
+          connectTimeout: connectTimeout ?? const Duration(seconds: 15),
+          receiveTimeout: receiveTimeout ?? const Duration(seconds: 30),
           headers: {'Accept': 'application/json'},
         );
     dio = Dio(opts());
-    final refreshDio = Dio(opts());
+    final refreshDio = Dio(opts(
+      connectTimeout: const Duration(seconds: 45),
+      receiveTimeout: const Duration(seconds: 45),
+    ));
     final retryDio = Dio(opts());
     if (adapter != null) {
       dio.httpClientAdapter = adapter;

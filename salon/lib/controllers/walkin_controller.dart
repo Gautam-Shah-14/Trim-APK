@@ -85,6 +85,24 @@ class WalkInController extends GetxController {
     alternatives.clear();
   }
 
+  Future<void> pickNextFreeToday() async {
+    if (selectedServiceIds.isEmpty) return;
+    date.value = DateTime.now();
+    await loadSlots(force: true);
+    final now = DateTime.now();
+    final next = slots.cast<Slot?>().firstWhere(
+      (s) => s!.startsAt.isAfter(now),
+      orElse: () => null,
+    );
+    if (next != null) {
+      picked.value = next;
+    } else if (slots.isNotEmpty) {
+      picked.value = slots.last;
+    } else {
+      UiFeedback.error('No free slots left today.');
+    }
+  }
+
   Future<void> loadSlots({bool force = false}) async {
     if (selectedServiceIds.isEmpty) return;
     slotsLoading.value = true;

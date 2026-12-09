@@ -86,7 +86,7 @@ class BookingDetailPage extends StatelessWidget {
               BigButton(label: 'Reschedule', icon: Icons.edit_calendar, outlined: true, onPressed: () => _reschedule(context, c)),
               const SizedBox(height: 12),
             ],
-            if (b.status == 'confirmed' && a.canUpdateBooking) ...[
+            if (b.status == 'confirmed' && a.canUpdateBooking && !b.startsAt.isAfter(DateTime.now())) ...[
               BigButton(
                   label: 'Mark no-show',
                   icon: Icons.person_off_outlined,
@@ -224,6 +224,15 @@ class WalkInPage extends StatelessWidget {
                   ChoiceChip(label: Text(st.displayName), selected: c.staffId.value == st.id, onSelected: (_) => c.setStaff(st.id)),
               ]),
               if (c.eligibleStaff.isEmpty) const DisabledReason('No staff member offers all of these services together.'),
+              if (c.eligibleStaff.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(kTouch)),
+                  icon: const Icon(Icons.flash_on),
+                  label: const Text('Next free slot today'),
+                  onPressed: c.slotsLoading.value ? null : c.pickNextFreeToday,
+                ),
+              ],
               const SectionHeader('Time'),
               if (c.alternatives.isNotEmpty) ...[
                 Card(
